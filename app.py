@@ -26,7 +26,7 @@ def create_pdf(title, content):
 def ask_gemini(api_key, prompt, system_instruction=None):
     client = genai.Client(api_key=api_key)
     config = {"system_instruction": system_instruction} if system_instruction else None
-    return client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt, config=config).text
+    return client.models.generate_content(model="gemini-2.5-flash", contents=prompt, config=config).text
 
 def get_ncert_chapters(api_key, cls, sub):
     cache_key = f"{cls}_{sub}"

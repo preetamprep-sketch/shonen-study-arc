@@ -71,6 +71,19 @@ if "scheduled_tasks" not in st.session_state: st.session_state.scheduled_tasks =
 if "ncert_cache" not in st.session_state: st.session_state.ncert_cache = {}
 if "ai_uses" not in st.session_state: st.session_state.ai_uses = 0
 if "is_pro" not in st.session_state: st.session_state.is_pro = False
+from datetime import date
+
+@st.cache_resource
+def get_global_tracker():
+    return {"day": str(date.today()), "total_calls": 0}
+
+tracker = get_global_tracker()
+if tracker["day"] != str(date.today()):
+    tracker["day"] = str(date.today())
+    tracker["total_calls"] = 0
+
+FREE_LIMIT = 3          # Max 3 free uses per friend's session
+GLOBAL_DAILY_MAX = 60   # Hard server cap per day so your free API quota NEVER runs out
 
 FREE_LIMIT = 5
 
@@ -85,22 +98,29 @@ def create_pdf(title, content):
     return bytes(pdf.output())
 
 def ask_gemini(api_key, prompt, system_instruction=None, count_usage=True):
-    if count_usage and not st.session_state.is_pro and st.session_state.ai_uses >= FREE_LIMIT:
-        st.warning(f"⚡ Free limit reached ({FREE_LIMIT}/{FREE_LIMIT} uses). Open the menu (`>`) to enter your **S-Rank Pro Code**!")
-        return ""
+    if count_usage and not st.session_state.is_pro:
+        if tracker["total_calls"] >= GLOBAL_DAILY_MAX:
+            st.warning("🌙 Daily community energy limit reached! Come back tomorrow or enter an **S-Rank Pro Code** in the sidebar.")
+            return ""
+        if st.session_state.ai_uses >= FREE_LIMIT:
+            st.warning(f"⚡ Free preview limit reached ({FREE_LIMIT}/{FREE_LIMIT} uses). Enter an **S-Rank Pro Code** in the sidebar (`>`) for unlimited access!")
+            return ""
     client = genai.Client(api_key=api_key.strip())
     config = {"system_instruction": system_instruction} if system_instruction else None
     last_err = ""
     for m_name in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
         try:
             reply = client.models.generate_content(model=m_name, contents=prompt, config=config).text
-            if count_usage: st.session_state.ai_uses += 1
+            if count_usage:
+                st.session_state.ai_uses += 1
+                tracker["total_calls"] += 1
             return reply
         except Exception as e:
             last_err = str(e)
             continue
     st.error(f"⚠️ API Message: {last_err}")
     return ""
+
 
 def get_ncert_chapters(api_key, cls, sub):
     cache_key = f"{cls}_{sub}"

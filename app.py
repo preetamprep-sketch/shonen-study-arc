@@ -175,7 +175,7 @@ with tab2:
             focus_minutes = st.slider("Minutes:", 5, 120, def_m, 5)
         else:
             st.info("💡 Forge your timetable in Tab 1 first to auto-load your study blocks here!")
-           study_task = st.selectbox("Quick Mission:", [f"{user_class} {subjects[0]} Revision", "Solve 1 Timed Practice Sheet", "Formula & Rapid Revision"])
+            study_task = st.selectbox("Quick Mission:", [f"{user_class} {subjects[0]} Revision", "Solve 1 Timed Practice Sheet", "Formula & Rapid Revision"])
 
         if st.button("⚡ Activate Focus Domain", key="btn_fc"):
             st.warning(f"🔒 LOCKED IN: {study_task}. Put your phone away!")

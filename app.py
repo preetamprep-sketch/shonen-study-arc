@@ -27,7 +27,7 @@ def ask_gemini(api_key, prompt, system_instruction=None):
     try:
         client = genai.Client(api_key=api_key.strip())
         config = {"system_instruction": system_instruction} if system_instruction else None
-        return client.models.generate_content(model="gemini-2.5-flash", contents=prompt, config=config).text
+        return client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt, config=config).text
     except Exception as e:
         st.error(f"⚠️ API Message: {e}")
         return ""

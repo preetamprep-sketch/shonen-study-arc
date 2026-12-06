@@ -39,8 +39,13 @@ def get_ncert_chapters(api_key, cls, sub):
 
 with st.sidebar:
     st.title("⚡ MAIN CHARACTER HUD")
-    api_key = st.text_input("🔑 Gemini API Key:", type="password")
-    st.markdown("[Get free API key at Google AI Studio](https://google.com)")
+    if "GEMINI_API_KEY" in st.secrets:
+        api_key = st.secrets["GEMINI_API_KEY"]
+        st.success("🟢 AI Core Connected")
+    else:
+        api_key = st.text_input("🔑 Gemini API Key:", type="password")
+
+
     st.divider()
     st.progress(0.85, text="XP to Next Rank: 85%")
     st.markdown("**Rank:** S-Rank Aspirant | **Streak:** 🔥 7 Days")

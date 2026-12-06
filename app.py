@@ -24,21 +24,31 @@ def create_pdf(title, content):
     return bytes(pdf.output())
 
 def ask_gemini(api_key, prompt, system_instruction=None):
-    try:
-        client = genai.Client(api_key=api_key.strip())
-        config = {"system_instruction": system_instruction} if system_instruction else None
-        return client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt, config=config).text
-    except Exception as e:
-        st.error(f"⚠️ API Message: {e}")
-        return ""
+    client = genai.Client(api_key=api_key.strip())
+    config = {"system_instruction": system_instruction} if system_instruction else None
+    last_err = ""
+    for m_name in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
+        try:
+            return client.models.generate_content(model=m_name, contents=prompt, config=config).text
+        except Exception as e:
+            last_err = str(e)
+            continue
+    st.error(f"⚠️ API Message: {last_err}")
+    return ""
 
-@st.cache_data(show_spinner=False)
 def get_ncert_chapters(api_key, cls, sub):
+    cache_key = f"{cls}_{sub}"
+    if cache_key in st.session_state.ncert_cache:
+        return st.session_state.ncert_cache[cache_key]
     if not api_key:
         return ["✍️ Custom Chapter..."]
     res = ask_gemini(api_key, f"List ONLY the official NCERT textbook chapter names for {cls} {sub} in India, one per line, no numbers or bullets.")
     if not res:
         return ["✍️ Custom Chapter..."]
+    chaps = [line.strip("-•1234567890. ") for line in res.splitlines() if line.strip()] + ["✍️ Custom Chapter..."]
+    st.session_state.ncert_cache[cache_key] = chaps
+    return chaps
+
     return [line.strip("-•1234567890. ") for line in res.splitlines() if line.strip()] + ["✍️ Custom Chapter..."]
 
 

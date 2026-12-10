@@ -149,6 +149,17 @@ if scr == "splash":
         .bs-creator {{ font-size: 0.95rem; font-weight: 500; color: #E7E5E4 !important; margin-top: 12px; letter-spacing: 1px; }}
         .bs-creator span {{ color: #FFFFFF !important; font-weight: 800; border-bottom: 2px solid #F59E0B; padding-bottom: 2px; }}
     </style>
+    <div class="black-splash">
+        <div class="bs-tag">AI Study &amp; Discipline System</div>
+        <div class="bs-title">📜 SHONEN<br>STUDY ARC</div>
+        <div class="bs-creator">Created by <span>Preetam Pawar</span></div>
+        {SVG_SPLASH_ART}
+    </div>
+    """, unsafe_allow_html=True)
+    time.sleep(3.0)
+    st.session_state.screen = "hub"
+    st.rerun()
+
 
 
 elif scr == "hub":

@@ -12,7 +12,7 @@ st.set_page_config(
 )
 
 
-st.markdown("""
+st.markdown("""<meta name="google-site-verification" content="5TXohPoVNEKdrS9nrmyWlQX0NZyz6sIFgxhUrzOrwX4" />
 <style>
     .block-container { padding-top: 0.6rem !important; padding-bottom: 1rem !important; max-width: 850px; }
     header[data-testid="stHeader"] { height: 2rem; background: transparent; }

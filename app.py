@@ -273,3 +273,7 @@ else:
         st.caption("🛡️ Supportive Study Mentor: If in severe distress, talk to a parent, teacher, or call Tele-MANAS at 14416 (India).")
         mood = st.selectbox("Current Mindset:", ["Guilty about wasting time on phone", "Overwhelmed by syllabus", "Unmotivated / procrastinating", "Struggling to balance study & health"])
         thought = st.text_area("Share what happened:", placeholder="I wasted 2 hours scrolling on my phone and feel terrible...")
+
+st.markdown("---")
+st.caption("© 2026 Shonen Study Arc | AI Digital School, NCERT & JEE/NEET Companion — Created by Preetam Pawar.")
+

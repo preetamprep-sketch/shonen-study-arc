@@ -23,35 +23,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-SVG_SPLASH_ART = '<svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:16px auto 0; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;"><defs><radialGradient id="sunrise" cx="50%" cy="68%" r="55%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/><stop offset="100%" stop-color="#12131A" stop-opacity="0"/></radialGradient></defs><rect width="420" height="190" fill="#12131A"/><circle cx="210" cy="115" r="95" fill="url(#sunrise)"/><circle cx="65" cy="35" r="1.5" fill="#FDE68A"/><circle cx="345" cy="42" r="2" fill="#FDE68A"/><circle cx="120" cy="52" r="1.2" fill="#FFFFFF"/><circle cx="295" cy="28" r="1.5" fill="#FFFFFF"/><circle cx="210" cy="112" r="34" fill="#F59E0B"/><polygon points="40,190 210,78 380,190" fill="#1C1917"/><polygon points="210,78 182,115 202,108 210,120 222,106 238,115" fill="#F59E0B" opacity="0.85"/><circle cx="210" cy="62" r="4.5" fill="#FFFFFF"/><path d="M210 67 L210 78 M204 71 L216 68" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><text x="210" y="164" font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">"RISE ABOVE DISTRACTIONS • OWN YOUR FUTURE"</text><text x="210" y="180" font-family="sans-serif" font-size="9.5" fill="#FBBF24" text-anchor="middle" letter-spacing="1.5">FOCUS • DISCIPLINE • EXCELLENCE</text></svg>'
+SVG_SPLASH_ART = '<svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:16px auto 0; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;"><defs><radialGradient id="sunrise" cx="50%" cy="68%" r="55%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/><stop offset="100%" stop-color="#12131A" stop-opacity="0"/></radialGradient></defs><rect width="420" height="190" fill="#12131A"/><circle cx="210" cy="115" r="95" fill="url(#sunrise)"/><circle cx="65" cy="35" r="1.5" fill="#FDE68A"/><circle cx="345" cy="42" r="2" fill="#FDE68A"/><circle cx="120" cy="52" r="1.2" fill="#FFFFFF"/><circle cx="295" cy="28" r="1.5" fill="#FFFFFF"/><circle cx="210" cy="112" r="34" fill="#F59E0B"/><polygon points="40,190 210,78 380,190" fill="#1C1917"/><polygon points="210,78 182,115 202,108 210,120 222,106 238,115" fill="#F59E0B" opacity="0.85"/><circle cx="210" cy="62" r="4.5" fill="#FFFFFF"/><path d="M210 67 L210 78 M204 71 L216 68" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><text x="210" y="164" font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">"RISE ABOVE DISTRACTIONS - OWN YOUR FUTURE"</text><text x="210" y="180" font-family="sans-serif" font-size="9.5" fill="#FBBF24" text-anchor="middle" letter-spacing="1.5">FOCUS | DISCIPLINE | EXCELLENCE</text></svg>'
 
-<svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:14px auto; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;">
-  <defs>
-    <radialGradient id="sunrise" cx="50%" cy="68%" r="55%">
-      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#12131A" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#292524"/><stop offset="100%" stop-color="#090A0F"/>
-    </linearGradient>
-  </defs>
-  <rect width="420" height="190" fill="#12131A"/>
-  <circle cx="210" cy="115" r="95" fill="url(#sunrise)"/>
-  <!-- Stars -->
-  <circle cx="65" cy="35" r="1.5" fill="#FDE68A"/><circle cx="345" cy="42" r="2" fill="#FDE68A"/>
-  <circle cx="120" cy="52" r="1.2" fill="#FFFFFF"/><circle cx="295" cy="28" r="1.5" fill="#FFFFFF"/>
-  <!-- Rising Sun -->
-  <circle cx="210" cy="112" r="34" fill="#F59E0B"/>
-  <!-- Mountain Summit -->
-  <polygon points="40,190 210,78 380,190" fill="url(#peak)"/>
-  <polygon points="210,78 182,115 202,108 210,120 222,106 238,115" fill="#F59E0B" opacity="0.85"/>
-  <!-- Climber / Student Silhouette at Summit -->
-  <circle cx="210" cy="62" r="4.5" fill="#FFFFFF"/>
-  <path d="M210 67 L210 78 M204 71 L216 68" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-  <text x="210" y="164" font-family="Georgia, serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">"RISE ABOVE DISTRACTIONS • OWN YOUR FUTURE"</text>
-  <text x="210" y="180" font-family="sans-serif" font-size="9.5" fill="#FBBF24" text-anchor="middle" letter-spacing="1.5">FOCUS • DISCIPLINE • EXCELLENCE</text>
-</svg>
-'''
 
 SVG_PHYSIQUE = '<svg viewBox="0 0 400 155" xmlns="http://w3.org" style="border-radius:14px; border:1px solid #E7E0D2;"><rect width="400" height="155" fill="#F4EFE6"/><circle cx="200" cy="60" r="38" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="200" cy="44" r="9" fill="#1C1917"/><path d="M176 58 L224 58 L214 98 L186 98 Z" fill="#D97706"/><text x="200" y="128" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#1C1917" text-anchor="middle">Aesthetic Physique &amp; Vitality</text><text x="200" y="145" font-family="sans-serif" font-size="10" fill="#78716C" text-anchor="middle">DISCIPLINED BODY • SHARP MIND</text></svg>'
 SVG_ANIME_DESK = '<svg viewBox="0 0 400 155" xmlns="http://w3.org" style="border-radius:14px; border:1px solid #E7E0D2;"><rect width="400" height="155" fill="#F4EFE6"/><circle cx="315" cy="38" r="18" fill="#FDE68A"/><rect x="65" y="116" width="270" height="8" rx="4" fill="#A8A29E"/><rect x="140" y="96" width="55" height="20" rx="3" fill="#FDFBF7" stroke="#1C1917" stroke-width="2"/><path d="M115 116 L115 64 L142 52" fill="none" stroke="#D97706" stroke-width="3.5"/><text x="200" y="144" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#1C1917" text-anchor="middle">Quiet Study Sanctuary • Deep Focus</text></svg>'

@@ -23,7 +23,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-SVG_SPLASH_ART = '''
+SVG_SPLASH_ART = '<svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:16px auto 0; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;"><defs><radialGradient id="sunrise" cx="50%" cy="68%" r="55%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/><stop offset="100%" stop-color="#12131A" stop-opacity="0"/></radialGradient></defs><rect width="420" height="190" fill="#12131A"/><circle cx="210" cy="115" r="95" fill="url(#sunrise)"/><circle cx="65" cy="35" r="1.5" fill="#FDE68A"/><circle cx="345" cy="42" r="2" fill="#FDE68A"/><circle cx="120" cy="52" r="1.2" fill="#FFFFFF"/><circle cx="295" cy="28" r="1.5" fill="#FFFFFF"/><circle cx="210" cy="112" r="34" fill="#F59E0B"/><polygon points="40,190 210,78 380,190" fill="#1C1917"/><polygon points="210,78 182,115 202,108 210,120 222,106 238,115" fill="#F59E0B" opacity="0.85"/><circle cx="210" cy="62" r="4.5" fill="#FFFFFF"/><path d="M210 67 L210 78 M204 71 L216 68" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><text x="210" y="164" font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">"RISE ABOVE DISTRACTIONS • OWN YOUR FUTURE"</text><text x="210" y="180" font-family="sans-serif" font-size="9.5" fill="#FBBF24" text-anchor="middle" letter-spacing="1.5">FOCUS • DISCIPLINE • EXCELLENCE</text></svg>'
+
 <svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:14px auto; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;">
   <defs>
     <radialGradient id="sunrise" cx="50%" cy="68%" r="55%">

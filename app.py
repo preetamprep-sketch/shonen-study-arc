@@ -4,7 +4,13 @@ from fpdf import FPDF
 from datetime import date
 import time
 
-st.set_page_config(page_title="SHONEN STUDY ARC | Preetam Pawar", page_icon="📜", layout="wide")
+st.set_page_config(
+    page_title="Shonen Study Arc — Created by Preetam Pawar",
+    page_icon="logo.png",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
 
 st.markdown("""
 <style>

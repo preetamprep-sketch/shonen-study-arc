@@ -12,12 +12,8 @@ st.markdown("""
     header[data-testid="stHeader"] { height: 2rem; background: transparent; }
     h1, h2, h3 { color: #1C1917 !important; font-family: 'Georgia', serif; }
     p, label, span, div { color: #1C1917; }
-    .splash-card { background: linear-gradient(145deg, #F4EFE6 0%, #EADFCB 100%); border: 2px solid #D6CBB8; border-radius: 24px; padding: 56px 24px; text-align: center; margin-top: 12vh; box-shadow: 0 12px 32px rgba(28, 25, 23, 0.08); }
-    .splash-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 2.5px; color: #B45309; text-transform: uppercase; margin-bottom: 10px; }
-    .splash-title { font-family: 'Georgia', serif; font-size: 2.3rem; font-weight: 900; color: #1C1917; line-height: 1.15; margin: 0; }
-    .splash-line { width: 60px; height: 3px; background: #D97706; margin: 18px auto; border-radius: 2px; }
-    .splash-creator { font-size: 0.95rem; font-weight: 600; color: #44403C; letter-spacing: 1px; }
-    .splash-creator span { color: #1C1917; font-weight: 800; border-bottom: 2px solid #D97706; padding-bottom: 2px; }
+
+    /* Screen 2: Square Hub Tiles (Zero Scroll Grid) */
     .stButton>button { width: 100%; min-height: 82px; background: #F4EFE6 !important; color: #1C1917 !important; border: 1.5px solid #D6CBB8 !important; border-radius: 16px !important; padding: 10px 8px !important; font-weight: 700 !important; font-size: 0.92rem !important; line-height: 1.3 !important; box-shadow: 0 4px 10px rgba(28, 25, 23, 0.05); }
     .stButton>button:hover { background: #1C1917 !important; color: #FDFBF7 !important; border-color: #1C1917 !important; }
     @media (max-width: 768px) {
@@ -26,6 +22,35 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+SVG_SPLASH_ART = '''
+<svg viewBox="0 0 420 190" xmlns="http://w3.org" style="max-width:340px; width:100%; margin:14px auto; display:block; border-radius:16px; border:1px solid #292524; background:#12131A;">
+  <defs>
+    <radialGradient id="sunrise" cx="50%" cy="68%" r="55%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#12131A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#292524"/><stop offset="100%" stop-color="#090A0F"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="190" fill="#12131A"/>
+  <circle cx="210" cy="115" r="95" fill="url(#sunrise)"/>
+  <!-- Stars -->
+  <circle cx="65" cy="35" r="1.5" fill="#FDE68A"/><circle cx="345" cy="42" r="2" fill="#FDE68A"/>
+  <circle cx="120" cy="52" r="1.2" fill="#FFFFFF"/><circle cx="295" cy="28" r="1.5" fill="#FFFFFF"/>
+  <!-- Rising Sun -->
+  <circle cx="210" cy="112" r="34" fill="#F59E0B"/>
+  <!-- Mountain Summit -->
+  <polygon points="40,190 210,78 380,190" fill="url(#peak)"/>
+  <polygon points="210,78 182,115 202,108 210,120 222,106 238,115" fill="#F59E0B" opacity="0.85"/>
+  <!-- Climber / Student Silhouette at Summit -->
+  <circle cx="210" cy="62" r="4.5" fill="#FFFFFF"/>
+  <path d="M210 67 L210 78 M204 71 L216 68" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="210" y="164" font-family="Georgia, serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">"RISE ABOVE DISTRACTIONS • OWN YOUR FUTURE"</text>
+  <text x="210" y="180" font-family="sans-serif" font-size="9.5" fill="#FBBF24" text-anchor="middle" letter-spacing="1.5">FOCUS • DISCIPLINE • EXCELLENCE</text>
+</svg>
+'''
 
 SVG_PHYSIQUE = '<svg viewBox="0 0 400 155" xmlns="http://w3.org" style="border-radius:14px; border:1px solid #E7E0D2;"><rect width="400" height="155" fill="#F4EFE6"/><circle cx="200" cy="60" r="38" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="200" cy="44" r="9" fill="#1C1917"/><path d="M176 58 L224 58 L214 98 L186 98 Z" fill="#D97706"/><text x="200" y="128" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#1C1917" text-anchor="middle">Aesthetic Physique &amp; Vitality</text><text x="200" y="145" font-family="sans-serif" font-size="10" fill="#78716C" text-anchor="middle">DISCIPLINED BODY • SHARP MIND</text></svg>'
 SVG_ANIME_DESK = '<svg viewBox="0 0 400 155" xmlns="http://w3.org" style="border-radius:14px; border:1px solid #E7E0D2;"><rect width="400" height="155" fill="#F4EFE6"/><circle cx="315" cy="38" r="18" fill="#FDE68A"/><rect x="65" y="116" width="270" height="8" rx="4" fill="#A8A29E"/><rect x="140" y="96" width="55" height="20" rx="3" fill="#FDFBF7" stroke="#1C1917" stroke-width="2"/><path d="M115 116 L115 64 L142 52" fill="none" stroke="#D97706" stroke-width="3.5"/><text x="200" y="144" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#1C1917" text-anchor="middle">Quiet Study Sanctuary • Deep Focus</text></svg>'
@@ -103,18 +128,28 @@ with st.sidebar:
 
 scr = st.session_state.screen
 
+# ==============================================================================
+# SCREEN 1: FULL-BLACK GAME SPLASH SCREEN WITH WHITE FONT & MOTIVATIONAL ART
+# ==============================================================================
 if scr == "splash":
-    st.markdown("""
-    <div class="splash-card">
-        <div class="splash-tag">AI Study &amp; Discipline System</div>
-        <div class="splash-title">📜 SHONEN<br>STUDY ARC</div>
-        <div class="splash-line"></div>
-        <div class="splash-creator">Created by <span>Preetam Pawar</span></div>
-    </div>
-    """, unsafe_allow_html=True)
-    time.sleep(2.5)
-    st.session_state.screen = "hub"
-    st.rerun()
+    st.markdown(f"""
+    <style>
+        .stApp, [data-testid="stAppViewContainer"] {{ background-color: #090A0F !important; }}
+        .black-splash {{
+            background: linear-gradient(160deg, #090A0F 0%, #14161F 100%);
+            border: 1.5px solid #292524;
+            border-radius: 24px;
+            padding: 32px 20px;
+            text-align: center;
+            margin-top: 4vh;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+        }}
+        .bs-tag {{ font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; color: #F59E0B !important; text-transform: uppercase; margin-bottom: 8px; }}
+        .bs-title {{ font-family: 'Georgia', serif; font-size: 2.2rem; font-weight: 900; color: #FFFFFF !important; line-height: 1.15; margin: 0; text-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }}
+        .bs-creator {{ font-size: 0.95rem; font-weight: 500; color: #E7E5E4 !important; margin-top: 12px; letter-spacing: 1px; }}
+        .bs-creator span {{ color: #FFFFFF !important; font-weight: 800; border-bottom: 2px solid #F59E0B; padding-bottom: 2px; }}
+    </style>
+
 
 elif scr == "hub":
     st.markdown("### 📜 Shonen Study Arc")

@@ -156,7 +156,7 @@ if scr == "splash":
         {SVG_SPLASH_ART}
     </div>
     """, unsafe_allow_html=True)
-    time.sleep(3.0)
+    time.sleep(5.5)
     st.session_state.screen = "hub"
     st.rerun()
 

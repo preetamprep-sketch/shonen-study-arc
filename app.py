@@ -133,31 +133,8 @@ scr = st.session_state.screen
 # SCREEN 1: FULL-BLACK GAME SPLASH SCREEN WITH WHITE FONT & MOTIVATIONAL ART
 # ==============================================================================
 if scr == "splash":
-    st.markdown(f"""
-    <style>
-        .stApp, [data-testid="stAppViewContainer"] {{ background-color: #090A0F !important; }}
-        .black-splash {{
-            background: linear-gradient(160deg, #090A0F 0%, #14161F 100%);
-            border: 1.5px solid #292524;
-            border-radius: 24px;
-            padding: 32px 20px;
-            text-align: center;
-            margin-top: 4vh;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
-        }}
-        .bs-tag {{ font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; color: #F59E0B !important; text-transform: uppercase; margin-bottom: 8px; }}
-        .bs-title {{ font-family: 'Georgia', serif; font-size: 2.2rem; font-weight: 900; color: #FFFFFF !important; line-height: 1.15; margin: 0; text-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }}
-        .bs-creator {{ font-size: 0.95rem; font-weight: 500; color: #E7E5E4 !important; margin-top: 12px; letter-spacing: 1px; }}
-        .bs-creator span {{ color: #FFFFFF !important; font-weight: 800; border-bottom: 2px solid #F59E0B; padding-bottom: 2px; }}
-    </style>
-    <div class="black-splash">
-        <div class="bs-tag">AI Study &amp; Discipline System</div>
-        <div class="bs-title">📜 SHONEN<br>STUDY ARC</div>
-        <div class="bs-creator">Created by <span>Preetam Pawar</span></div>
-        {SVG_SPLASH_ART}
-    </div>
-    """, unsafe_allow_html=True)
-    time.sleep(5.5)
+    st.markdown(f"""<style>.stApp, [data-testid="stAppViewContainer"] {{ background-color: #090A0F !important; }} .black-splash {{ background: linear-gradient(160deg, #090A0F 0%, #14161F 100%); border: 1.5px solid #292524; border-radius: 24px; padding: 32px 20px; text-align: center; margin-top: 4vh; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75); }} .bs-tag {{ font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; color: #F59E0B !important; text-transform: uppercase; margin-bottom: 8px; }} .bs-title {{ font-family: 'Georgia', serif; font-size: 2.2rem; font-weight: 900; color: #FFFFFF !important; line-height: 1.15; margin: 0; }} .bs-creator {{ font-size: 0.95rem; font-weight: 500; color: #E7E5E4 !important; margin-top: 12px; letter-spacing: 1px; }} .bs-creator span {{ color: #FFFFFF !important; font-weight: 800; border-bottom: 2px solid #F59E0B; padding-bottom: 2px; }}</style><div class="black-splash"><div class="bs-tag">AI Study &amp; Discipline System</div><div class="bs-title">📜 SHONEN<br>STUDY ARC</div><div class="bs-creator">Created by <span>Preetam Pawar</span></div>{SVG_SPLASH_ART}</div>""", unsafe_allow_html=True)
+    time.sleep(4.5)
     st.session_state.screen = "hub"
     st.rerun()
 

@@ -1,690 +1,759 @@
 
-import os
-import re
-from datetime import date, datetime
-import streamlit as st
+# ============================================================
+# SHONEN STUDY ARC
+# Created by Preetam Pawar
+# Complete Streamlit Application
+# ============================================================
 
+import streamlit as st
+import streamlit.components.v1 as components
+import time
+import re
+from datetime import datetime
+
+# Optional integrations
 try:
     from google import genai
-except Exception:
+except ImportError:
     genai = None
 
 try:
     from fpdf import FPDF
-except Exception:
+except ImportError:
     FPDF = None
+
+# ============================================================
+# PAGE CONFIGURATION
+# ============================================================
 
 st.set_page_config(
     page_title="Shonen Study Arc",
     page_icon="⚡",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+# ============================================================
+# CINEMATIC STARTUP SCREEN
+# ============================================================
+
+if "splash_shown" not in st.session_state:
+    st.session_state.splash_shown = False
+
+if not st.session_state.splash_shown:
+
+    splash = st.empty()
+
+    with splash:
+        st.markdown("""
+        <style>
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background:
+                radial-gradient(circle at 50% 40%,
+                #18234b 0%, #090d1c 48%, #03050c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .splash-logo {
+            font-size: clamp(35px, 7vw, 65px);
+            font-weight: 900;
+            letter-spacing: 5px;
+            line-height: 1.15;
+            color: white;
+            text-shadow:
+                0 0 10px #5c8dff,
+                0 0 25px #4169e1,
+                0 0 55px #4169e1;
+            animation: glow 2s infinite alternate;
+        }
+
+        .splash-subtitle {
+            color: #a8b9e8;
+            font-size: 13px;
+            letter-spacing: 3px;
+            margin-top: 22px;
+        }
+
+        .splash-line {
+            width: 130px;
+            height: 3px;
+            background: linear-gradient(
+                90deg, transparent, #65a4ff, transparent
+            );
+            margin: 30px auto;
+        }
+
+        .creator {
+            color: #dce6ff;
+            font-size: 15px;
+            letter-spacing: 2px;
+            line-height: 2;
+        }
+
+        .creator span {
+            color: #78aaff;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .loading-text {
+            color: #8194c5;
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-top: 55px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .loading-bar {
+            width: 180px;
+            height: 3px;
+            background: #202b4b;
+            margin-top: 15px;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .loading-fill {
+            height: 100%;
+            width: 100%;
+            background: #65a4ff;
+            transform-origin: left;
+            animation: loading 6s linear forwards;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #4169e1;
+            }
+            to {
+                text-shadow:
+                    0 0 20px #65a4ff,
+                    0 0 45px #4169e1,
+                    0 0 70px #4169e1;
+            }
+        }
+
+        @keyframes pulse {
+            50% { opacity: 0.35; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes loading {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        </style>
+
+        <div class="splash-screen">
+            <div class="splash-logo">
+                SHONEN<br>STUDY ARC
+            </div>
+
+            <div class="splash-subtitle">
+                YOUR JOURNEY. YOUR DISCIPLINE. YOUR VICTORY.
+            </div>
+
+            <div class="splash-line"></div>
+
+            <div class="creator">
+                CREATED BY<br>
+                <span>PREETAM PAWAR</span>
+            </div>
+
+            <div class="loading-text">
+                INITIALIZING YOUR ACADEMY...
+            </div>
+
+            <div class="loading-bar">
+                <div class="loading-fill"></div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    time.sleep(6)
+
+    splash.empty()
+    st.session_state.splash_shown = True
+
+# ============================================================
+# CUSTOM DESIGN
+# ============================================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 .stApp {
-    background: radial-gradient(ellipse at 8% 0%, #172846 0%, #080d18 48%);
-    color: #edf4ff;
+    background: #080d19;
+    color: #edf2ff;
 }
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
-}
-h1, h2, h3 {
-    font-family: 'Space Grotesk', sans-serif;
-}
+
 [data-testid="stSidebar"] {
-    background: #0b1322;
-    border-right: 1px solid #263750;
+    background: #0d1425;
+    border-right: 1px solid #202c47;
 }
-.hero {
-    padding: 1.5rem;
-    border: 1px solid #2b4566;
-    border-radius: 20px;
-    background: linear-gradient(120deg,#203e5c99,#392d6999);
-    margin-bottom: 1rem;
+
+h1, h2, h3 {
+    color: #f0f5ff;
 }
-.eyebrow {
-    color: #62e6e0;
-    text-transform: uppercase;
-    letter-spacing: .16em;
-    font-size: .72rem;
-    font-weight: 800;
+
+p, label, .stMarkdown {
+    color: #d2dcf2;
 }
-.hero-title {
-    font-size: clamp(2rem,5vw,3.3rem);
-    line-height: 1.05;
-    font-weight: 800;
+
+div.stButton > button {
+    background: linear-gradient(135deg, #4169e1, #7048d8);
     color: white;
-    margin: .4rem 0;
-}
-.hero-copy {
-    color: #b8c8de;
-    max-width: 720px;
-}
-.panel {
-    background: linear-gradient(145deg,#121e31,#0f1929);
-    border: 1px solid #273a56;
-    border-radius: 16px;
-    padding: 1rem;
-}
-.muted {
-    color: #9aabc3;
-    font-size: .85rem;
-}
-.tag {
-    display: inline-block;
-    border: 1px solid #31516d;
-    color: #8ff2e9;
-    background: #102c3a;
-    padding: .2rem .55rem;
-    border-radius: 99px;
-    font-size: .72rem;
-}
-div.stButton > button,
-div.stDownloadButton > button {
-    border-radius: 11px;
-    border: 1px solid #4a6b91;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
     font-weight: 700;
-    background: linear-gradient(110deg,#1d4562,#3c3474);
+    transition: 0.2s;
+}
+
+div.stButton > button:hover {
+    border: 1px solid #9bbaff;
+    transform: translateY(-2px);
     color: white;
-    min-height: 2.6rem;
 }
-div[data-testid="stMetric"] {
-    background: #111d30;
-    border: 1px solid #263b58;
+
+.panel {
+    background: linear-gradient(135deg, #141f36, #10182b);
+    border: 1px solid #293858;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 15px;
+}
+
+.tag {
+    color: #85aaff;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.muted {
+    color: #9eafd0;
+}
+
+.hero {
+    background: linear-gradient(120deg, #17284c, #29204c);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #344c7d;
+    margin-bottom: 20px;
+}
+
+.metric-card {
+    background: #131e33;
+    padding: 18px;
     border-radius: 14px;
-    padding: .8rem;
+    border: 1px solid #283956;
 }
-.stTextInput input,
-.stTextArea textarea {
-    background: #101b2d !important;
-    color: #f3f7ff !important;
-    border-color: #314763 !important;
+
+hr {
+    border-color: #263550;
 }
-@media(max-width:700px) {
-    .hero { padding: 1.05rem; }
-    .hero-copy { font-size: .92rem; }
+
+.stProgress > div > div > div {
+    background: #648fff;
 }
-footer { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
 
-# -------------------- HELPERS --------------------
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
 
 def secret(name, default=""):
     try:
-        return str(st.secrets.get(name, default) or default)
+        return st.secrets.get(name, default)
     except Exception:
-        return os.getenv(name, default)
+        return default
 
-def ai(prompt, fallback):
-    key = secret("GEMINI_API_KEY")
+def ai(prompt, fallback="AI is not configured yet."):
+    api_key = secret("GEMINI_API_KEY")
 
-    if not key or genai is None:
+    if not genai:
+        return "Gemini package is not installed. Add google-genai to requirements.txt."
+
+    if not api_key:
         return fallback
-
-    model = secret("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     try:
-        client = genai.Client(api_key=key)
+        client = genai.Client(api_key=api_key)
+
         response = client.models.generate_content(
-            model=model,
+            model="gemini-3.5-flash-lite",
             contents=prompt
         )
-        return (getattr(response, "text", "") or "").strip() or fallback
 
-    except Exception as exc:
-        st.warning(
-            "Gemini request failed. Check your API key and model in Secrets. "
-            + str(exc)[:180]
-        )
-        return fallback
+        return response.text or fallback
 
-def header(kicker, title, subtitle):
+    except Exception as e:
+        return f"AI request failed: {str(e)}"
+
+def header(tag, title, subtitle):
     st.markdown(
         f"""
-        <div class="hero">
-            <div class="eyebrow">{kicker}</div>
-            <div class="hero-title">{title}</div>
-            <div class="hero-copy">{subtitle}</div>
+        <div style="margin-bottom:25px;">
+            <div class="tag">{tag}</div>
+            <h1 style="margin-top:8px;">{title}</h1>
+            <p class="muted">{subtitle}</p>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-def slug(s):
-    return re.sub(
-        r"[^a-zA-Z0-9_-]+",
-        "-",
-        s
-    ).strip("-").lower() or "study-arc"
+def slug(text):
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text)
+    return text.strip("-").lower() or "study-material"
 
-def pdf_bytes(title, body):
-    if FPDF is None:
-        return None
-
-    pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
-    pdf.add_page()
-
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.multi_cell(
-        0, 10,
-        title.encode("latin-1", "replace").decode("latin-1")
-    )
-
-    pdf.ln(3)
-    pdf.set_font("Helvetica", size=10)
-
-    for line in body.splitlines():
-        safe_line = (line or " ").encode(
-            "latin-1", "replace"
-        ).decode("latin-1")
-
-        pdf.multi_cell(0, 6, safe_line)
-
-    return bytes(pdf.output())
-
-def downloads(title, body):
+def downloads(filename, content):
     st.download_button(
-        "Download TXT",
-        body,
-        file_name=slug(title) + ".txt",
-        mime="text/plain",
-        use_container_width=True
+        "⬇️ Download as TXT",
+        data=content,
+        file_name=slug(filename) + ".txt",
+        mime="text/plain"
     )
 
-    data = pdf_bytes(title, body)
+    if FPDF:
+        try:
+            pdf = FPDF()
+            pdf.add_page()
+            pdf.set_auto_page_break(auto=True, margin=15)
+            pdf.set_font("Arial", size=11)
 
-    if data:
-        st.download_button(
-            "Download PDF",
-            data,
-            file_name=slug(title) + ".pdf",
-            mime="application/pdf",
-            use_container_width=True
-        )
-    else:
-        st.caption("Install fpdf2 to enable PDF downloads.")
+            for line in content.encode(
+                "latin-1", "replace"
+            ).decode("latin-1").split("\n"):
+                pdf.multi_cell(0, 7, line)
 
-# -------------------- SESSION DATA --------------------
+            pdf_data = bytes(pdf.output())
+
+            st.download_button(
+                "📄 Download as PDF",
+                data=pdf_data,
+                file_name=slug(filename) + ".pdf",
+                mime="application/pdf"
+            )
+        except Exception:
+            st.caption("PDF export unavailable for this content.")
+
+# ============================================================
+# SESSION STATE
+# ============================================================
 
 defaults = {
     "profile": {
         "name": "",
+        "age": 16,
         "class": "Class 9",
-        "exam": "School / CBSE",
-        "goal": "Build strong fundamentals",
-        "minutes": 180
+        "exam": "School"
     },
     "tasks": [],
     "notes": [],
+    "journal": [],
     "focus_minutes": 0,
     "focus_sessions": 0,
-    "journal": [],
-    "pro": False
+    "pro": False,
+    "journal_entry": ""
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-# -------------------- SIDEBAR --------------------
+# ============================================================
+# SIDEBAR NAVIGATION
+# ============================================================
 
 with st.sidebar:
 
-    st.markdown("## ⚡ SHONEN STUDY ARC")
-    st.caption("Train your mind. Build your future.")
+    st.markdown("""
+    <div style="text-align:center; padding:12px 0;">
+        <div style="font-size:35px;">⚡</div>
+        <h2 style="color:#8eb1ff;">SHONEN STUDY ARC</h2>
+        <p class="muted">Level up your potential.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.divider()
+
+    pages = [
+        "Home",
+        "My Profile",
+        "Mission Planner",
+        "Focus Arena",
+        "NCERT Study Lab",
+        "JEE / NEET Zone",
+        "Physical Training",
+        "Sensei Corner",
+        "Progress & Rewards",
+        "Settings"
+    ]
 
     page = st.radio(
-        "ACADEMY",
-        [
-            "Home",
-            "My Profile",
-            "Mission Planner",
-            "Focus Arena",
-            "NCERT Study Lab",
-            "JEE / NEET Zone",
-            "Physical Training",
-            "Sensei Corner",
-            "Progress & Rewards",
-            "Settings"
-        ]
+        "YOUR ACADEMY",
+        pages,
+        label_visibility="visible"
     )
 
     st.divider()
 
-    st.write(
-        f"Welcome, **{st.session_state.profile['name'] or 'Student'}**"
-    )
+    st.caption("CREATED BY")
+    st.markdown("**Preetam Pawar**")
 
-    st.caption(
-        f"{st.session_state.profile['class']} · "
-        f"{st.session_state.profile['exam']}"
-    )
+    st.caption("Learn with focus. Grow with discipline.")
 
-    st.metric(
-        "Focus minutes",
-        st.session_state.focus_minutes
-    )
-
-# -------------------- HOME --------------------
+# ============================================================
+# HOME
+# ============================================================
 
 if page == "Home":
 
     header(
-        "YOUR PERSONAL LEARNING HQ",
-        "Welcome to your next arc. ⚡",
-        "A calm, organised space for school learning, competitive preparation, fitness and mindset."
+        "WELCOME TO YOUR ACADEMY",
+        "Your next level starts today.",
+        "Study smarter. Stay consistent. Become stronger."
+    )
+
+    student = st.session_state.profile["name"] or "Student"
+
+    st.markdown(
+        f"""
+        <div class="hero">
+            <div class="tag">YOUR PERSONAL ACADEMY</div>
+            <h1>Welcome back, {student} ⚡</h1>
+            <p>Your journey is built one mission at a time.</p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     done = sum(
         task["done"] for task in st.session_state.tasks
     )
 
-    cols = st.columns(4)
-
-    values = [
-        ("Focus minutes", st.session_state.focus_minutes),
-        ("Focus sessions", st.session_state.focus_sessions),
-        ("Open missions", sum(
-            not task["done"] for task in st.session_state.tasks
-        )),
-        ("Completed missions", done)
-    ]
-
-    for col, (label, value) in zip(cols, values):
-        col.metric(label, value)
-
-    st.subheader("Today's quick start")
-
     a, b, c = st.columns(3)
 
-    a.markdown("""
-    <div class="panel">
-        <span class="tag">STUDY</span>
-        <h3>One clear target</h3>
-        <p class="muted">Turn a chapter into a 25-minute action.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    a.metric("Missions completed", done)
+    b.metric("Focus sessions", st.session_state.focus_sessions)
+    c.metric("Focus minutes", st.session_state.focus_minutes)
 
-    b.markdown("""
-    <div class="panel">
-        <span class="tag">FOCUS</span>
-        <h3>Enter the arena</h3>
-        <p class="muted">One task, one sprint, one proper break.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.subheader("Your academy")
 
-    c.markdown("""
-    <div class="panel">
-        <span class="tag">MINDSET</span>
-        <h3>Reset your energy</h3>
-        <p class="muted">Reflect without judging yourself.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    cards = [
+        ("📚", "NCERT Study Lab", "Notes, explanations and revision."),
+        ("🎯", "JEE / NEET Zone", "Competitive exam preparation."),
+        ("⏱️", "Focus Arena", "Build concentration."),
+        ("🏋️", "Physical Training", "Movement and fitness."),
+        ("🧠", "Sensei Corner", "Mindset and reflection."),
+        ("🏆", "Progress & Rewards", "Track your achievements.")
+    ]
 
-    st.subheader("Your current arc")
+    for row in range(0, len(cards), 3):
+        cols = st.columns(3)
 
-    st.write("**Goal:**", st.session_state.profile["goal"])
+        for col, card in zip(cols, cards[row:row + 3]):
+            with col:
+                st.markdown(
+                    f"""
+                    <div class="panel">
+                        <h2>{card[0]}</h2>
+                        <h3>{card[1]}</h3>
+                        <p class="muted">{card[2]}</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-    st.write(
-        "**Daily study target:**",
-        st.session_state.profile["minutes"],
-        "minutes"
-    )
-
-    st.info(
-        "✨ The 1% Rule: on difficult days, complete one tiny action. "
-        "Consistency beats a perfect plan."
-    )
-
-    st.subheader("Mission board")
-
-    if not st.session_state.tasks:
-        st.caption("No missions yet. Add one in Mission Planner.")
-
-    for i, task in enumerate(st.session_state.tasks):
-
-        col1, col2 = st.columns([5, 1])
-
-        col1.write(
-            ("✅ " if task["done"] else "⬜ ")
-            + f"**{task['title']}** · "
-            + f"{task['subject']} · {task['minutes']} min"
-        )
-
-        if not task["done"] and col2.button(
-            "Done", key=f"home_done{i}"
-        ):
-            task["done"] = True
-            st.rerun()
-
-# -------------------- PROFILE --------------------
-
-elif page == "My Profile":
-
-    header(
-        "SET YOUR BASELINE",
-        "Your student profile",
-        "Set a realistic goal and daily study target."
-    )
-
-    p = st.session_state.profile
-
-    with st.form("profile"):
-
-        name = st.text_input(
-            "What should we call you?",
-            p["name"]
-        )
-
-        classes = [
-            "Class 6", "Class 7", "Class 8",
-            "Class 9", "Class 10", "Class 11",
-            "Class 12", "Dropper", "Other"
-        ]
-
-        cls = st.selectbox(
-            "Class",
-            classes,
-            index=classes.index(p["class"])
-            if p["class"] in classes else 3
-        )
-
-        exam = st.selectbox(
-            "Preparation track",
-            [
-                "School / CBSE",
-                "IIT JEE",
-                "NEET",
-                "School + JEE",
-                "School + NEET",
-                "Other"
-            ]
-        )
-
-        goal = st.text_input("Main goal", p["goal"])
-
-        minutes = st.slider(
-            "Daily study target (minutes)",
-            30, 600, p["minutes"], 15
-        )
-
-        if st.form_submit_button("Save profile"):
-
-            st.session_state.profile = {
-                "name": name,
-                "class": cls,
-                "exam": exam,
-                "goal": goal,
-                "minutes": minutes
-            }
-
-            st.success("Profile saved for this session.")
-
-# -------------------- MISSION PLANNER --------------------
-
-elif page == "Mission Planner":
-
-    header(
-        "TURN INTENTION INTO ACTION",
-        "Mission planner",
-        "Break big goals into small, finishable actions. Leave room for breaks."
-    )
-
-    with st.form("addtask", clear_on_submit=True):
-
-        title = st.text_input(
-            "Mission",
-            placeholder="e.g. Revise Motion — solve 10 numericals"
-        )
-
-        c1, c2, c3 = st.columns(3)
-
-        subject = c1.selectbox(
-            "Subject",
-            [
-                "Mathematics", "Physics", "Chemistry",
-                "Biology", "Science", "Social Science",
-                "English", "Revision", "Other"
-            ]
-        )
-
-        mins = c2.number_input(
-            "Minutes", 5, 240, 25, 5
-        )
-
-        priority = c3.selectbox(
-            "Priority", ["High", "Medium", "Low"]
-        )
-
-        if st.form_submit_button("＋ Add mission"):
-
-            if title.strip():
-
-                st.session_state.tasks.append({
-                    "title": title.strip(),
-                    "subject": subject,
-                    "minutes": int(mins),
-                    "priority": priority,
-                    "done": False
-                })
-
-                st.success("Mission added.")
-
-            else:
-                st.warning("Enter a mission name.")
-
-    st.subheader("Your missions")
-
-    for i, task in enumerate(st.session_state.tasks):
-
-        c1, c2 = st.columns([5, 1])
-
-        c1.write(
-            f"{'✅' if task['done'] else '⬜'} "
-            f"**{task['title']}** — {task['subject']} · "
-            f"{task['minutes']} min · {task['priority']}"
-        )
-
-        if not task["done"] and c2.button(
-            "Complete", key=f"task{i}"
-        ):
-            task["done"] = True
-            st.rerun()
-
-    st.divider()
-
-    st.subheader("Smart study block builder")
-
-    hours = st.slider("Available study hours", 1, 10, 3)
-
-    weak = st.text_input(
-        "Subject needing extra attention",
-        "Mathematics"
-    )
-
-    energy = st.select_slider(
-        "Today's energy",
-        ["Low", "Medium", "High"],
-        value="Medium"
-    )
-
-    if st.button("Build my study blocks"):
-
-        total = hours * 60
-
-        blocks = [
-            ("Deep learning", int(total * .4), weak),
-            ("Question practice", int(total * .3), weak),
-            ("Second subject", int(total * .2), "Another subject"),
-            ("Active recall", total - int(total * .9), "Today's learning")
-        ]
-
-        for label, duration, topic in blocks:
-            st.write(
-                f"**{label}: {duration} min** — {topic}"
-            )
-
-        st.caption(
-            f"Energy: {energy}. Take short breaks between blocks."
-        )
-
-# -------------------- FOCUS ARENA --------------------
-
-elif page == "Focus Arena":
-
-    header(
-        "FOCUS IS A TRAINABLE SKILL",
-        "Focus arena",
-        "Choose a sprint, put distractions away and focus on one task."
-    )
-
-    duration = st.select_slider(
-        "Sprint length (minutes)",
-        [15, 20, 25, 30, 45, 50, 60],
-        value=25
-    )
-
-    task = st.text_input(
-        "Focus task",
-        "One chapter / assignment"
-    )
+    st.subheader("Today's motivation")
 
     st.markdown("""
     <div class="panel">
-        <span class="tag">FOCUS RULE</span>
-        <h3>One tab. One task.</h3>
+        <h3>🔥 Discipline beats temporary motivation.</h3>
         <p class="muted">
-        If a distraction appears, jot it down and return to the task.
+        You don't need to be perfect. You need to keep showing up.
         </p>
     </div>
     """, unsafe_allow_html=True)
 
-    timer_html = f"""
-    <div style="background:#111d30;border:1px solid #2c4563;
-    border-radius:18px;padding:20px;text-align:center;color:#f4f8ff">
+# ============================================================
+# MY PROFILE
+# ============================================================
 
-    <div style="color:#62e6e0;letter-spacing:3px;font-size:12px;
-    font-weight:800">FOCUS COUNTDOWN</div>
+elif page == "My Profile":
 
-    <div id="clock" style="font-family:monospace;font-size:60px;
-    font-weight:800;margin:10px">{duration:02d}:00</div>
+    header(
+        "YOUR IDENTITY",
+        "My profile",
+        "Set up your personal study identity."
+    )
 
-    <div id="state" style="color:#9aabc3">
-    Ready when you are
-    </div>
+    profile = st.session_state.profile
 
-    <div style="display:flex;gap:10px;justify-content:center;
-    margin-top:14px;flex-wrap:wrap">
+    with st.form("profile_form"):
 
-    <button id="start" style="padding:10px 20px;border:0;
-    border-radius:9px;background:#235a67;color:white">Start</button>
+        name = st.text_input(
+            "Your name",
+            value=profile["name"]
+        )
 
-    <button id="pause" style="padding:10px 20px;border:0;
-    border-radius:9px;background:#293b55;color:white">Pause</button>
+        age = st.number_input(
+            "Age",
+            min_value=10,
+            max_value=30,
+            value=profile["age"]
+        )
 
-    <button id="reset" style="padding:10px 20px;border:0;
-    border-radius:9px;background:#293b55;color:white">Reset</button>
+        student_class = st.selectbox(
+            "Your class",
+            [
+                "Class 6", "Class 7", "Class 8",
+                "Class 9", "Class 10", "Class 11",
+                "Class 12", "Dropper", "Other"
+            ],
+            index=[
+                "Class 6", "Class 7", "Class 8",
+                "Class 9", "Class 10", "Class 11",
+                "Class 12", "Dropper", "Other"
+            ].index(profile["class"])
+        )
 
-    </div></div>
+        exam = st.selectbox(
+            "Your preparation goal",
+            ["School", "IIT JEE", "NEET", "Other"]
+        )
 
-    <script>
-    (() => {{
-        let left = {duration} * 60;
-        let run = false;
-        let timer = null;
+        submitted = st.form_submit_button("Save profile")
 
-        const root = document.currentScript.parentElement;
-        const clock = root.querySelector('#clock');
-        const state = root.querySelector('#state');
+        if submitted:
+            st.session_state.profile = {
+                "name": name,
+                "age": age,
+                "class": student_class,
+                "exam": exam
+            }
 
-        function draw() {{
-            clock.textContent =
-                String(Math.floor(left / 60)).padStart(2,'0')
-                + ':' +
-                String(left % 60).padStart(2,'0');
+            st.success("Profile saved successfully!")
+
+# ============================================================
+# MISSION PLANNER
+# ============================================================
+
+elif page == "Mission Planner":
+
+    header(
+        "PLAN • EXECUTE • COMPLETE",
+        "Mission planner",
+        "Turn your goals into manageable daily missions."
+    )
+
+    with st.form("mission_form"):
+
+        task_name = st.text_input(
+            "Mission name",
+            placeholder="Example: Complete Physics chapter"
+        )
+
+        priority = st.selectbox(
+            "Priority",
+            ["High", "Medium", "Low"]
+        )
+
+        submitted = st.form_submit_button("Add mission")
+
+        if submitted:
+            if task_name.strip():
+                st.session_state.tasks.append({
+                    "name": task_name.strip(),
+                    "priority": priority,
+                    "done": False
+                })
+
+                st.success("Mission added!")
+            else:
+                st.warning("Enter a mission name.")
+
+    st.divider()
+
+    st.subheader("Your missions")
+
+    if not st.session_state.tasks:
+        st.info("No missions yet. Add your first mission above.")
+
+    for i, task in enumerate(st.session_state.tasks):
+
+        col1, col2, col3 = st.columns([5, 2, 1])
+
+        with col1:
+            st.write(
+                ("✅ " if task["done"] else "🎯 ")
+                + task["name"]
+            )
+
+        with col2:
+            st.caption(
+                f"Priority: {task['priority']}"
+            )
+
+        with col3:
+            if st.button("✓", key=f"task_{i}"):
+                st.session_state.tasks[i]["done"] = (
+                    not st.session_state.tasks[i]["done"]
+                )
+                st.rerun()
+
+    total = len(st.session_state.tasks)
+    completed = sum(
+        task["done"] for task in st.session_state.tasks
+    )
+
+    if total:
+        st.progress(completed / total)
+        st.caption(f"{completed} of {total} missions completed.")
+
+# ============================================================
+# FOCUS ARENA
+# ============================================================
+
+elif page == "Focus Arena":
+
+    header(
+        "DEEP WORK • ZERO DISTRACTIONS",
+        "Focus arena",
+        "Give your attention to one mission at a time."
+    )
+
+    minutes = st.select_slider(
+        "Choose your focus duration",
+        options=[5, 10, 15, 20, 25, 30, 45, 60],
+        value=25
+    )
+
+    st.markdown(
+        f"""
+        <div class="panel" style="text-align:center;">
+            <div class="tag">YOUR FOCUS SPRINT</div>
+            <h1 style="font-size:55px;">{minutes}:00</h1>
+            <p class="muted">One task. One mission. Full attention.</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    components.html(
+        f"""
+        <div style="background:#10182b;padding:18px;border-radius:14px;text-align:center;color:white;">
+            <div id="timer" style="font-size:45px;font-weight:bold;color:#8eb1ff;">
+                {minutes:02d}:00
+            </div>
+            <button id="start" style="padding:10px 22px;border:0;border-radius:8px;background:#4169e1;color:white;cursor:pointer;">
+                Start
+            </button>
+            <button id="reset" style="padding:10px 22px;border:0;border-radius:8px;background:#293858;color:white;cursor:pointer;">
+                Reset
+            </button>
+            <p id="status" style="color:#a8b9e8;">Ready to focus?</p>
+        </div>
+
+        <script>
+        let total = {minutes} * 60;
+        let remaining = total;
+        let interval = null;
+
+        const timer = document.getElementById("timer");
+        const status = document.getElementById("status");
+        const start = document.getElementById("start");
+        const reset = document.getElementById("reset");
+
+        function display() {{
+            let m = Math.floor(remaining / 60);
+            let s = remaining % 60;
+            timer.textContent =
+                String(m).padStart(2, "0") + ":" +
+                String(s).padStart(2, "0");
         }}
 
-        function stop() {{
-            clearInterval(timer);
-            run = false;
-        }}
+        start.onclick = function() {{
+            if (interval) return;
 
-        root.querySelector('#start').onclick = () => {{
-            if (run) return;
-            run = true;
-            state.textContent = 'Focus sprint in progress';
+            status.textContent = "Focus mode activated!";
+            interval = setInterval(function() {{
+                remaining--;
+                display();
 
-            timer = setInterval(() => {{
-                left--;
-                draw();
-
-                if (left <= 0) {{
-                    stop();
-                    state.textContent = 'Sprint complete — take a break!';
+                if (remaining <= 0) {{
+                    clearInterval(interval);
+                    interval = null;
+                    status.textContent = "Sprint complete! Great work!";
+                    alert("Focus sprint completed!");
                 }}
             }}, 1000);
         }};
 
-        root.querySelector('#pause').onclick = () => {{
-            stop();
-            state.textContent = 'Paused';
+        reset.onclick = function() {{
+            clearInterval(interval);
+            interval = null;
+            remaining = total;
+            display();
+            status.textContent = "Timer reset. Ready again?";
         }};
-
-        root.querySelector('#reset').onclick = () => {{
-            stop();
-            left = {duration} * 60;
-            draw();
-            state.textContent = 'Ready when you are';
-        }};
-
-        draw();
-    }})();
-    </script>
-    """
-
-    st.components.v1.html(timer_html, height=230)
-
-    st.caption(
-        "Timer runs in the browser. Log only after you finish; "
-        "logging is not automatic."
+        </script>
+        """,
+        height=190
     )
 
-    if st.button("＋ Log completed sprint"):
+    st.info(
+        "After completing your sprint, log it below to update your progress."
+    )
 
+    if st.button("Log completed focus sprint"):
         st.session_state.focus_sessions += 1
-        st.session_state.focus_minutes += duration
+        st.session_state.focus_minutes += minutes
+        st.success("Focus sprint logged!")
 
-        st.success(
-            f"Logged {duration} focus minutes. Nice work!"
-        )
+# ============================================================
+# NCERT STUDY LAB
+# ============================================================
 
-    st.write(
-        "After a sprint: stand up, drink water, relax your eyes "
-        "and choose the next task."
-    )
-    
 elif page == "NCERT Study Lab":
+
     header(
         "UNDERSTAND • RECALL • APPLY",
         "NCERT study lab",
-        "Generate notes and revision aids. Verify generated content against your textbook."
+        "Generate notes and revision aids."
     )
 
     c1, c2 = st.columns(2)
 
     cls = c1.selectbox(
         "Class",
-        ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"],
+        [
+            "Class 6", "Class 7", "Class 8",
+            "Class 9", "Class 10", "Class 11", "Class 12"
+        ],
         index=3
     )
 
     subject = c2.selectbox(
         "Subject",
-        ["Science", "Mathematics", "Social Science", "English", "Biology", "Physics", "Chemistry"]
+        [
+            "Science", "Mathematics", "Social Science",
+            "English", "Biology", "Physics", "Chemistry"
+        ]
     )
 
     chapter = st.text_input(
@@ -704,34 +773,41 @@ elif page == "NCERT Study Lab":
     )
 
     boxes = st.checkbox(
-        "Include activities, textbook boxes and key terms where relevant",
+        "Include activities, textbook boxes and key terms",
         True
     )
 
     if st.button("Create study material"):
+
         if not chapter.strip():
             st.warning("Enter a chapter name.")
+
         else:
-            prompt = f"""Act as a careful CBSE/NCERT study tutor.
-Create {kind} for {cls}, {subject}, topic {chapter}.
+            prompt = f"""
+            Act as a careful CBSE/NCERT study tutor.
 
-Include:
-- Key definitions
-- Important concepts
-- Examples
-- Formulas and dates where relevant
-- Common mistakes
-- Exam-focused points
+            Create {kind} for {cls}, {subject}, topic {chapter}.
 
-{'Include relevant activities, information boxes and key terms.' if boxes else ''}
+            Include:
+            - Key definitions
+            - Concepts
+            - Examples
+            - Formulas and dates where relevant
+            - Common mistakes
+            - Exam-focused points
 
-Use clear headings. Do not claim to reproduce every textbook line.
-Mark uncertain textbook alignment for checking."""
+            {'Include relevant activities, textbook boxes and key terms.' if boxes else ''}
 
-            result = ai(
-                prompt,
-                "Gemini is not connected. Add GEMINI_API_KEY in Streamlit Secrets to generate notes."
-            )
+            Use clear headings.
+            Do not claim to reproduce every textbook line.
+            Mark uncertain textbook alignment for checking.
+            """
+
+            with st.spinner("Sensei is preparing your study material..."):
+                result = ai(
+                    prompt,
+                    "Gemini is not connected. Add GEMINI_API_KEY in Streamlit Secrets."
+                )
 
             st.session_state.notes.insert(
                 0,
@@ -745,12 +821,19 @@ Mark uncertain textbook alignment for checking."""
             downloads(chapter + "-" + kind, result)
 
     if st.session_state.notes:
+
         with st.expander("Recent generated materials"):
+
             for item in st.session_state.notes[:5]:
                 st.markdown("**" + item["title"] + "**")
                 st.markdown(item["body"])
 
+# ============================================================
+# JEE / NEET ZONE
+# ============================================================
+
 elif page == "JEE / NEET Zone":
+
     header(
         "COMPETITIVE PREPARATION",
         "JEE / NEET zone",
@@ -770,7 +853,7 @@ elif page == "JEE / NEET Zone":
         else ["Physics", "Chemistry", "Biology"]
     )
 
-    topic = st.text_input("Topic", "")
+    topic = st.text_input("Topic")
 
     resource = st.selectbox(
         "Resource",
@@ -788,21 +871,26 @@ elif page == "JEE / NEET Zone":
     )
 
     if st.button("Generate resource"):
+
         if not topic.strip():
             st.warning("Enter a topic.")
+
         else:
-            prompt = f"""Create a {resource} for {track},
-subject {subject}, topic {topic}, level {level}.
+            prompt = f"""
+            Create a {resource} for {track},
+            subject {subject}, topic {topic}, level {level}.
 
-Define formula symbols and SI units.
-For DPP create 8 original questions with answer key and solutions.
-Never label generated questions as official previous-year questions.
-Avoid ambiguous questions."""
+            Define formula symbols and SI units.
+            For DPP create 8 original questions with answer key and solutions.
+            Never label generated questions as official previous-year questions.
+            Avoid ambiguous questions.
+            """
 
-            result = ai(
-                prompt,
-                "Add GEMINI_API_KEY in Streamlit Secrets to generate this resource."
-            )
+            with st.spinner("Preparing your competitive exam resource..."):
+                result = ai(
+                    prompt,
+                    "Add GEMINI_API_KEY in Streamlit Secrets to generate this resource."
+                )
 
             st.markdown(result)
             downloads(topic + "-" + resource, result)
@@ -826,6 +914,7 @@ Avoid ambiguous questions."""
     )
 
     if attempted:
+
         score = correct / attempted
 
         st.metric("Accuracy", f"{score * 100:.1f}%")
@@ -837,7 +926,12 @@ Avoid ambiguous questions."""
             "Above 85%: try timed mixed practice."
         )
 
+# ============================================================
+# PHYSICAL TRAINING
+# ============================================================
+
 elif page == "Physical Training":
+
     header(
         "BUILD ENERGY, NOT PRESSURE",
         "Physical training",
@@ -857,10 +951,7 @@ elif page == "Physical Training":
 
     duration = st.slider(
         "Time available",
-        5,
-        60,
-        20,
-        5
+        5, 60, 20, 5
     )
 
     equipment = st.selectbox(
@@ -883,27 +974,35 @@ elif page == "Physical Training":
     )
 
     if st.button("Build movement session"):
-        prompt = f"""Create a safe age-appropriate general movement session:
-goal {goal}, {duration} minutes, equipment {equipment},
-effort {effort}, avoid {avoid or 'none supplied'}.
 
-Include warm-up, main block, cool-down and rest.
-No maximal lifting, extreme dieting or exercising through pain.
-Tell the student to stop for pain, dizziness or unusual breathlessness
-and seek trusted adult/professional guidance if injured."""
+        prompt = f"""
+        Create a safe age-appropriate general movement session.
 
-        fallback = f"""### {duration}-minute movement session
+        Goal: {goal}
+        Duration: {duration} minutes
+        Equipment: {equipment}
+        Effort: {effort}
+        Avoid: {avoid or 'none supplied'}
 
-1. Warm up gently for 4 minutes.
-2. Main block for {max(3, duration - 8)} minutes:
-   comfortable walking, chair squats, wall push-ups and gentle mobility.
-   Rest between moves.
-3. Cool down for 4 minutes.
+        Include warm-up, main block, cool-down and rest.
+        No maximal lifting, extreme dieting or exercising through pain.
+        Tell the student to stop for pain, dizziness or unusual breathlessness.
+        """
 
-Keep effort comfortable; stop if you feel pain, dizziness
-or unusual breathlessness."""
+        fallback = f"""
+        ### {duration}-minute movement session
 
-        result = ai(prompt, fallback)
+        1. Warm up gently for 4 minutes.
+        2. Main block for {max(3, duration - 8)} minutes:
+           comfortable walking, chair squats, wall push-ups and gentle mobility.
+        3. Cool down for 4 minutes.
+
+        Keep effort comfortable. Stop if you feel pain, dizziness
+        or unusual breathlessness.
+        """
+
+        with st.spinner("Building your movement session..."):
+            result = ai(prompt, fallback)
 
         st.markdown(result)
         downloads("movement-session", result)
@@ -921,22 +1020,27 @@ or unusual breathlessness."""
         "relax your eyes · roll shoulders comfortably."
     )
 
+# ============================================================
+# SENSEI CORNER
+# ============================================================
+
 elif page == "Sensei Corner":
+
     header(
         "MINDSET • REFLECTION • RESET",
         "Sensei corner",
         "Pause, reflect and choose a small next step. No judgement."
     )
 
-    st.markdown(
-        '<div class="panel">'
-        '<span class="tag">SENSEI NOTE</span>'
-        '<h3>You do not need to win the whole day.</h3>'
-        '<p class="muted">Choose the next helpful action. '
-        'A difficult day is not a failed identity.</p>'
-        '</div>',
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div class="panel">
+        <span class="tag">SENSEI NOTE</span>
+        <h3>You do not need to win the whole day.</h3>
+        <p class="muted">
+        Choose the next helpful action. A difficult day is not a failed identity.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     mood = st.select_slider(
         "How are you feeling?",
@@ -955,46 +1059,50 @@ elif page == "Sensei Corner":
     )
 
     if st.button("Ask Sensei for a next step"):
-        prompt = f"""Be a kind practical student mentor.
-Mood: {mood}
-Energy: {energy}
-Challenge: {challenge or 'not shared'}
 
-Give one validating sentence, one tiny action and
-one optional reflection question.
+        prompt = f"""
+        Be a kind practical student mentor.
 
-Do not diagnose or shame.
-If there is danger or self-harm, urge immediate help
-from a trusted adult and local emergency support."""
+        Mood: {mood}
+        Energy: {energy}
+        Challenge: {challenge or 'not shared'}
 
-        st.markdown(
-            ai(
+        Give one validating sentence, one tiny action
+        and one optional reflection question.
+
+        Do not diagnose or shame.
+        If there is danger or self-harm, urge immediate help
+        from a trusted adult and local emergency support.
+        """
+
+        with st.spinner("Sensei is thinking..."):
+            result = ai(
                 prompt,
                 "It's okay to start small. Take a few comfortable breaths, "
                 "drink water and choose one tiny action. "
                 "What would make the next 10 minutes a little easier?"
             )
-        )
+
+        st.markdown(result)
 
     with st.expander("Three-minute reset"):
-        st.write(
-            "Minute 1: relax your shoulders and breathe naturally."
-        )
-        st.write(
-            "Minute 2: name one thing you can control."
-        )
+
+        st.write("Minute 1: relax your shoulders and breathe naturally.")
+        st.write("Minute 2: name one thing you can control.")
         st.write(
             "Minute 3: choose a tiny action — open the book, "
             "write one question or take a short walk."
         )
 
     with st.expander("Reflection journal — saved for this session"):
+
         entry = st.text_area(
             "One thing I learned / appreciate / will try next",
             key="journal_entry"
         )
 
         if st.button("Save reflection"):
+
             if entry.strip():
                 st.session_state.journal.append(
                     (
@@ -1002,6 +1110,7 @@ from a trusted adult and local emergency support."""
                         entry.strip()
                     )
                 )
+
                 st.success("Saved in this session.")
 
         for stamp, journal_text in reversed(
@@ -1011,16 +1120,21 @@ from a trusted adult and local emergency support."""
             st.write(journal_text)
 
     st.info(
-        "If you feel unsafe, overwhelmed for a long time or may hurt "
-        "yourself, tell a trusted adult and seek local professional "
-        "or emergency support. This is not a crisis service."
+        "If you feel unsafe, overwhelmed for a long time or may hurt yourself, "
+        "tell a trusted adult and seek local professional or emergency support. "
+        "This is not a crisis service."
     )
 
+# ============================================================
+# PROGRESS & REWARDS
+# ============================================================
+
 elif page == "Progress & Rewards":
+
     header(
         "NOTICE YOUR EFFORT",
         "Progress & rewards",
-        "Track actions you control — not your worth, rank or comparison with others."
+        "Track actions you control — not your worth or comparison with others."
     )
 
     done = sum(
@@ -1030,14 +1144,8 @@ elif page == "Progress & Rewards":
     a, b, c = st.columns(3)
 
     a.metric("Missions completed", done)
-    b.metric(
-        "Focus sessions",
-        st.session_state.focus_sessions
-    )
-    c.metric(
-        "Focus minutes",
-        st.session_state.focus_minutes
-    )
+    b.metric("Focus sessions", st.session_state.focus_sessions)
+    c.metric("Focus minutes", st.session_state.focus_minutes)
 
     st.subheader("Achievement titles")
 
@@ -1065,6 +1173,7 @@ elif page == "Progress & Rewards":
     ]
 
     for title, unlocked, description in achievements:
+
         st.write(
             ("🟢" if unlocked else "🔒")
             + f" **{title}** — {description}"
@@ -1073,24 +1182,32 @@ elif page == "Progress & Rewards":
     st.subheader("Weekly review")
 
     if st.button("Create weekly reflection"):
-        stats_prompt = f"""Student stats:
-{done} missions complete,
-{st.session_state.focus_sessions} focus sessions,
-{st.session_state.focus_minutes} focus minutes.
 
-Ask 3 kind reflection questions and suggest
-one small improvement for next week."""
+        prompt = f"""
+        Student stats:
+        {done} missions complete,
+        {st.session_state.focus_sessions} focus sessions,
+        {st.session_state.focus_minutes} focus minutes.
+
+        Ask 3 kind reflection questions and suggest
+        one small improvement for next week.
+        """
 
         st.markdown(
             ai(
-                stats_prompt,
+                prompt,
                 "1. What helped you learn this week?\n"
                 "2. What distracted you?\n"
                 "3. What is one realistic adjustment for next week?"
             )
         )
 
+# ============================================================
+# SETTINGS
+# ============================================================
+
 elif page == "Settings":
+
     header(
         "MAKE YOUR ACADEMY WORK",
         "Settings",
@@ -1114,6 +1231,7 @@ elif page == "Settings":
     )
 
     if not secret("GEMINI_API_KEY"):
+
         st.info(
             "Add GEMINI_API_KEY in Streamlit Cloud → "
             "App settings → Secrets. Never paste it into app.py "
@@ -1121,6 +1239,7 @@ elif page == "Settings":
         )
 
     elif st.button("Test Gemini connection"):
+
         st.write(
             ai(
                 "Reply exactly: Shonen Study Arc connection successful.",
@@ -1141,6 +1260,7 @@ elif page == "Settings":
     )
 
     if st.button("Unlock Pro"):
+
         configured = secret("PRO_CODE")
 
         if configured and code == configured:
@@ -1148,9 +1268,7 @@ elif page == "Settings":
             st.success("Unlocked for this session.")
 
         elif not configured:
-            st.warning(
-                "No PRO_CODE is configured in Secrets."
-            )
+            st.warning("No PRO_CODE is configured in Secrets.")
 
         else:
             st.error("Code did not match.")
@@ -1165,12 +1283,13 @@ elif page == "Settings":
     st.subheader("Privacy and reset")
 
     st.caption(
-        "Tasks, generated notes and reflections use Streamlit "
-        "session state and may reset when a session ends. "
-        "Avoid entering passwords or highly sensitive personal information."
+        "Tasks, generated notes and reflections use Streamlit session state "
+        "and may reset when a session ends. Avoid entering passwords "
+        "or highly sensitive personal information."
     )
 
     if st.button("Clear session tasks, notes and journal"):
+
         st.session_state.tasks = []
         st.session_state.notes = []
         st.session_state.journal = []
@@ -1179,13 +1298,20 @@ elif page == "Settings":
 
         st.success("Session data cleared.")
 
-# -------------------------------
+# ============================================================
 # FOOTER
-# -------------------------------
+# ============================================================
 
 st.markdown("---")
 
-st.caption(
-    "Shonen Study Arc • Learn with focus. "
-    "Train with balance. Grow at your pace."
-)        
+st.markdown("""
+<div style="text-align:center; padding:15px;">
+    <h3 style="color:#8eb1ff;">⚡ SHONEN STUDY ARC</h3>
+    <p class="muted">
+        Learn with focus. Train with balance. Grow at your pace.
+    </p>
+    <p style="color:#7184a8;font-size:12px;">
+        Created with passion by Preetam Pawar
+    </p>
+</div>
+""", unsafe_allow_html=True)

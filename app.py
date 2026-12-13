@@ -183,11 +183,15 @@ if not st.session_state.splash_shown:
 </div>
 """
 
-        splash.markdown(
-            textwrap.dedent(splash_html),
-            unsafe_allow_html=True
-        )
+      # Remove indentation from every HTML line
+clean_html = "\n".join(
+    line.lstrip() for line in splash_html.splitlines()
+)
 
+splash.markdown(
+    clean_html,
+    unsafe_allow_html=True
+)
     time.sleep(6)
 
     splash.empty()

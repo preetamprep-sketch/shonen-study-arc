@@ -42,6 +42,11 @@ st.set_page_config(
 # CINEMATIC STARTUP SCREEN — FIXED
 # ============================================================
 
+
+# ============================================================
+# CINEMATIC STARTUP SCREEN — FINAL FIX
+# ============================================================
+
 if "splash_shown" not in st.session_state:
     st.session_state.splash_shown = False
 
@@ -49,8 +54,7 @@ if not st.session_state.splash_shown:
 
     splash = st.empty()
 
-    with splash:
-        splash_html = """
+    splash_html = """
 <style>
 .splash-screen {
     position: fixed;
@@ -64,7 +68,6 @@ if not st.session_state.splash_shown:
     justify-content: center;
     text-align: center;
     font-family: Arial, sans-serif;
-    animation: fadeIn 1.2s ease;
 }
 
 .splash-logo {
@@ -146,11 +149,6 @@ if not st.session_state.splash_shown:
     50% { opacity: 0.35; }
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
 @keyframes loading {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -183,19 +181,23 @@ if not st.session_state.splash_shown:
 </div>
 """
 
-      # Remove indentation from every HTML line
-clean_html = "\n".join(
-    line.lstrip() for line in splash_html.splitlines()
-)
+    clean_html = "\n".join(
+        line.lstrip() for line in splash_html.splitlines()
+    )
 
-splash.markdown(
-    clean_html,
-    unsafe_allow_html=True
-)
+    splash.markdown(
+        clean_html,
+        unsafe_allow_html=True
+    )
+
     time.sleep(6)
 
     splash.empty()
     st.session_state.splash_shown = True
+
+# ============================================================
+# CUSTOM DESIGN
+# ============================================================
 # ============================================================
 # CUSTOM DESIGN
 # ============================================================

@@ -1,4 +1,4 @@
-
+import textwrap
 # ============================================================
 # SHONEN STUDY ARC
 # Created by Preetam Pawar
@@ -37,6 +37,11 @@ st.set_page_config(
 # CINEMATIC STARTUP SCREEN
 # ============================================================
 
+
+# ============================================================
+# CINEMATIC STARTUP SCREEN — FIXED
+# ============================================================
+
 if "splash_shown" not in st.session_state:
     st.session_state.splash_shown = False
 
@@ -45,149 +50,148 @@ if not st.session_state.splash_shown:
     splash = st.empty()
 
     with splash:
-        st.markdown("""
-        <style>
-        .splash-screen {
-            position: fixed;
-            inset: 0;
-            z-index: 999999;
-            background:
-                radial-gradient(circle at 50% 40%,
-                #18234b 0%, #090d1c 48%, #03050c 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-family: Arial, sans-serif;
-            animation: fadeIn 1.2s ease;
-        }
+        splash_html = """
+<style>
+.splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: radial-gradient(circle at 50% 40%,
+        #18234b 0%, #090d1c 48%, #03050c 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    animation: fadeIn 1.2s ease;
+}
 
-        .splash-logo {
-            font-size: clamp(35px, 7vw, 65px);
-            font-weight: 900;
-            letter-spacing: 5px;
-            line-height: 1.15;
-            color: white;
-            text-shadow:
-                0 0 10px #5c8dff,
-                0 0 25px #4169e1,
-                0 0 55px #4169e1;
-            animation: glow 2s infinite alternate;
-        }
+.splash-logo {
+    font-size: clamp(35px, 7vw, 65px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    line-height: 1.15;
+    color: white;
+    text-shadow: 0 0 10px #5c8dff,
+                 0 0 25px #4169e1,
+                 0 0 55px #4169e1;
+    animation: glow 2s infinite alternate;
+}
 
-        .splash-subtitle {
-            color: #a8b9e8;
-            font-size: 13px;
-            letter-spacing: 3px;
-            margin-top: 22px;
-        }
+.splash-subtitle {
+    color: #a8b9e8;
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-top: 22px;
+}
 
-        .splash-line {
-            width: 130px;
-            height: 3px;
-            background: linear-gradient(
-                90deg, transparent, #65a4ff, transparent
-            );
-            margin: 30px auto;
-        }
+.splash-line {
+    width: 130px;
+    height: 3px;
+    background: linear-gradient(
+        90deg, transparent, #65a4ff, transparent
+    );
+    margin: 30px auto;
+}
 
-        .creator {
-            color: #dce6ff;
-            font-size: 15px;
-            letter-spacing: 2px;
-            line-height: 2;
-        }
+.creator {
+    color: #dce6ff;
+    font-size: 15px;
+    letter-spacing: 2px;
+    line-height: 2;
+}
 
-        .creator span {
-            color: #78aaff;
-            font-weight: bold;
-            font-size: 19px;
-        }
+.creator span {
+    color: #78aaff;
+    font-weight: bold;
+    font-size: 19px;
+}
 
-        .loading-text {
-            color: #8194c5;
-            font-size: 11px;
-            letter-spacing: 3px;
-            margin-top: 55px;
-            animation: pulse 1.5s infinite;
-        }
+.loading-text {
+    color: #8194c5;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 55px;
+    animation: pulse 1.5s infinite;
+}
 
-        .loading-bar {
-            width: 180px;
-            height: 3px;
-            background: #202b4b;
-            margin-top: 15px;
-            overflow: hidden;
-            border-radius: 10px;
-        }
+.loading-bar {
+    width: 180px;
+    height: 3px;
+    background: #202b4b;
+    margin-top: 15px;
+    overflow: hidden;
+    border-radius: 10px;
+}
 
-        .loading-fill {
-            height: 100%;
-            width: 100%;
-            background: #65a4ff;
-            transform-origin: left;
-            animation: loading 6s linear forwards;
-        }
+.loading-fill {
+    height: 100%;
+    width: 100%;
+    background: #65a4ff;
+    transform-origin: left;
+    animation: loading 6s linear forwards;
+}
 
-        @keyframes glow {
-            from {
-                text-shadow: 0 0 10px #4169e1;
-            }
-            to {
-                text-shadow:
-                    0 0 20px #65a4ff,
-                    0 0 45px #4169e1,
-                    0 0 70px #4169e1;
-            }
-        }
+@keyframes glow {
+    from { text-shadow: 0 0 10px #4169e1; }
+    to {
+        text-shadow: 0 0 20px #65a4ff,
+                     0 0 45px #4169e1,
+                     0 0 70px #4169e1;
+    }
+}
 
-        @keyframes pulse {
-            50% { opacity: 0.35; }
-        }
+@keyframes pulse {
+    50% { opacity: 0.35; }
+}
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
 
-        @keyframes loading {
-            from { transform: scaleX(0); }
-            to { transform: scaleX(1); }
-        }
-        </style>
+@keyframes loading {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+</style>
 
-        <div class="splash-screen">
-            <div class="splash-logo">
-                SHONEN<br>STUDY ARC
-            </div>
+<div class="splash-screen">
+    <div class="splash-logo">
+        SHONEN<br>STUDY ARC
+    </div>
 
-            <div class="splash-subtitle">
-                YOUR JOURNEY. YOUR DISCIPLINE. YOUR VICTORY.
-            </div>
+    <div class="splash-subtitle">
+        YOUR JOURNEY. YOUR DISCIPLINE. YOUR VICTORY.
+    </div>
 
-            <div class="splash-line"></div>
+    <div class="splash-line"></div>
 
-            <div class="creator">
-                CREATED BY<br>
-                <span>PREETAM PAWAR</span>
-            </div>
+    <div class="creator">
+        CREATED BY<br>
+        <span>PREETAM PAWAR</span>
+    </div>
 
-            <div class="loading-text">
-                INITIALIZING YOUR ACADEMY...
-            </div>
+    <div class="loading-text">
+        INITIALIZING YOUR ACADEMY...
+    </div>
 
-            <div class="loading-bar">
-                <div class="loading-fill"></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+    <div class="loading-bar">
+        <div class="loading-fill"></div>
+    </div>
+</div>
+"""
+
+        splash.markdown(
+            textwrap.dedent(splash_html),
+            unsafe_allow_html=True
+        )
 
     time.sleep(6)
 
     splash.empty()
     st.session_state.splash_shown = True
-
 # ============================================================
 # CUSTOM DESIGN
 # ============================================================

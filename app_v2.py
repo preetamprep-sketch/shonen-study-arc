@@ -68,7 +68,7 @@ if not st.session_state.intro_done:
     </div>
     """, unsafe_allow_html=True)
 
-    time.sleep(3)
+    time.sleep(5)
     st.session_state.intro_done = True
     st.rerun()
 

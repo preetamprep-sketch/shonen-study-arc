@@ -866,18 +866,7 @@ elif st.session_state.page == "Study Academy":
 
         return " ".join(corrected_words)
 
-    if question.strip():
-        corrected_question = correct_spelling(question)
-
-        if corrected_question != question:
-            st.success("Spelling correction suggested")
-            st.write("**Original:**", question)
-            st.write("**Corrected:**", corrected_question)
-        else:
-            st.info("No spelling corrections suggested.")
-
-    else:
-        corrected_question = ""
+   
 
     st.divider()
 

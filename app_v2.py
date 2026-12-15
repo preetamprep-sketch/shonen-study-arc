@@ -1,3 +1,4 @@
+from google import genai
 from spellchecker import SpellChecker
 import textwrap
 import time

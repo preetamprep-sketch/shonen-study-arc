@@ -824,10 +824,7 @@ elif st.session_state.page == "Study Academy":
         placeholder="Example: Motion, Trigonometry..."
     )
 
-    question = st.text_area(
-        "What do you want to learn?",
-        placeholder="Example: Explain photosyntheis with examples."
-    )
+   
 
     # Spelling correction
     academic_terms = {
@@ -913,58 +910,83 @@ elif st.session_state.page == "Study Academy":
 
 # ---------- AI STUDY GENERATOR ----------
 
-st.subheader("🤖 Sensei AI - Study Assistant")
 
-study_type = st.selectbox(
-    "What should Sensei prepare?",
-    [
-        "Detailed NCERT Notes",
-        "Simple Chapter Explanation",
-        "Important Questions",
-        "Multiple Choice Quiz",
-        "Quick Revision Notes"
-    ]
+# ---------- COMPLETE NCERT CHAPTER NOTES ----------
+
+st.subheader("🤖 Sensei AI - Complete Chapter Notes")
+
+st.write(
+    "Generate detailed, chapter-wise study notes "
+    "for your selected NCERT subject."
 )
 
-if st.button("✨ Generate with Sensei AI"):
+if st.button("✨ Generate Complete Chapter Notes", use_container_width=True):
 
     if not chapter.strip():
         st.warning("Please enter a chapter name.")
 
-    elif not corrected_question.strip():
-        st.warning("Please enter what you want to learn.")
-
     else:
         prompt = f"""
-        You are an expert CBSE and NCERT study assistant.
+You are an expert CBSE and NCERT teacher.
 
-        Class: {student_class}
-        Academic Session: {academic_session}
-        Subject: {subject}
-        Chapter: {chapter}
-        Student request: {corrected_question}
+Prepare COMPLETE, DETAILED NOTES for the ENTIRE chapter.
 
-        Task: Prepare {study_type}.
+Class: {student_class}
+Academic Session: {academic_session}
+Subject: {subject}
+Chapter: {chapter}
 
-        Rules:
-        - Use age-appropriate language.
-        - Be accurate and educational.
-        - Follow the applicable NCERT/CBSE syllabus.
-        - Do not invent textbook facts or chapter content.
-        - Clearly mention if information cannot be verified.
-        - Use headings, examples and bullet points.
-        - Correct spelling mistakes in the student's question.
-        """
+IMPORTANT INSTRUCTIONS:
 
-        with st.spinner("Sensei is preparing your study material..."):
+1. Cover the entire chapter, not just one topic.
+2. Include all major headings and subheadings.
+3. Explain every important concept in detail.
+4. Include definitions, keywords and important facts.
+5. Include examples and applications.
+6. Include formulas and explain their symbols wherever relevant.
+7. Include tables, comparisons and classifications.
+8. Include important textbook concepts and information boxes
+   when they can be verified.
+9. Include important exam questions with answers.
+10. End with a chapter summary and quick revision sheet.
+11. Use simple, student-friendly language.
+12. Organise the notes with clear headings and subheadings.
+13. Do not skip important topics.
+14. Do not invent NCERT textbook content or claim that
+    unverified content is directly from the textbook.
+15. If the chapter or syllabus cannot be verified, clearly
+    mention this limitation.
+
+Generate comprehensive notes for the WHOLE chapter.
+Do not ask the student what they want to learn.
+"""
+
+        with st.spinner(
+            "Sensei is preparing your complete chapter notes..."
+        ):
             result = ask_gemini(prompt)
 
         st.session_state.study_result = result
 
 if st.session_state.get("study_result"):
-    st.markdown("### 📖 Your Study Material")
+    st.divider()
+    st.subheader("📖 Complete Chapter Notes")
     st.markdown(st.session_state.study_result)
 
+    if st.button("📄 Prepare PDF from These Notes"):
+        pdf_data = create_pdf(
+            f"{chapter} - Complete Notes",
+            st.session_state.study_result
+        )
+
+        st.download_button(
+            "⬇️ Download Complete Chapter PDF",
+            data=pdf_data,
+            file_name="Complete_Chapter_Notes.pdf",
+            mime="application/pdf"
+        )
+
+# ---------- END COMPLETE CHAPTER NOTES ----------
 # ---------- END AI STUDY GENERATOR ----------
     # PDF preparation
     st.subheader("📄 Prepare your study PDF")

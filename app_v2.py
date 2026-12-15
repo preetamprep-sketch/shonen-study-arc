@@ -16,7 +16,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
-# ---------- SHONEN STUDY ARC SPLASH SCREEN ----------
+
+# ---------- PREMIUM SHONEN STUDY ARC INTRO ----------
 if "intro_done" not in st.session_state:
     st.session_state.intro_done = False
 
@@ -24,47 +25,140 @@ if not st.session_state.intro_done:
 
     st.markdown("""
     <style>
-    .splash {
-        background: #090A0F;
-        min-height: 75vh;
+    .arc-splash {
+        min-height: 82vh;
+        background:
+            radial-gradient(ellipse at 50% 42%, #28200F 0%, #111017 38%, #07080D 78%);
+        border: 1px solid rgba(245,158,11,0.25);
+        border-radius: 24px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        border-radius: 18px;
-        padding: 30px;
+        padding: 35px 20px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 45px rgba(245,158,11,0.08);
     }
-    .splash h1 {
-        color: white;
-        font-size: 55px;
-        margin-bottom: 0;
+
+    .arc-eyebrow {
+        color: #FBBF24;
+        font-size: 12px;
         letter-spacing: 5px;
+        font-weight: 600;
+        margin-bottom: 24px;
     }
-    .splash h2 {
+
+    .arc-title {
+        color: #F8FAFC;
+        font-family: Georgia, serif;
+        font-size: clamp(42px, 8vw, 76px);
+        font-weight: 900;
+        letter-spacing: 9px;
+        line-height: 1.15;
+        text-shadow: 0 0 28px rgba(255,255,255,0.12);
+        margin: 0;
+    }
+
+    .arc-subtitle {
         color: #F59E0B;
-        font-size: 42px;
-        margin-top: 0;
+        font-family: Georgia, serif;
+        font-size: clamp(32px, 6vw, 58px);
+        font-weight: bold;
+        letter-spacing: 5px;
+        margin: 0 0 24px 0;
+        text-shadow: 0 0 25px rgba(245,158,11,0.3);
     }
-    .splash p {
-        color: white;
-        font-size: 16px;
+
+    .arc-line {
+        width: 130px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #F59E0B, transparent);
+        margin: 12px auto 25px auto;
+    }
+
+    .arc-quote {
+        color: #F8FAFC;
+        font-family: Georgia, serif;
+        font-size: clamp(15px, 2.5vw, 21px);
         letter-spacing: 2px;
+        margin-bottom: 15px;
     }
-    .creator {
-        color: #F59E0B !important;
-        margin-top: 35px;
-        letter-spacing: 1px !important;
+
+    .arc-tagline {
+        color: #A1A1AA;
+        font-size: 12px;
+        letter-spacing: 4px;
+    }
+
+    .arc-creator-label {
+        color: #A1A1AA;
+        font-size: 10px;
+        letter-spacing: 4px;
+        margin-top: 55px;
+        margin-bottom: 9px;
+    }
+
+    .arc-creator-name {
+        color: #FBBF24;
+        font-family: Georgia, serif;
+        font-size: clamp(18px, 3vw, 25px);
+        font-weight: bold;
+        letter-spacing: 4px;
+        text-shadow: 0 0 18px rgba(245,158,11,0.25);
+    }
+
+    .arc-version {
+        color: #52525B;
+        font-size: 10px;
+        letter-spacing: 2px;
+        margin-top: 22px;
+    }
+
+    @media (max-width: 600px) {
+        .arc-splash {
+            min-height: 75vh;
+            padding: 25px 12px;
+        }
+        .arc-title {
+            letter-spacing: 5px;
+        }
+        .arc-subtitle {
+            letter-spacing: 3px;
+        }
     }
     </style>
 
-    <div class="splash">
-        <p>AI STUDY & DISCIPLINE SYSTEM</p>
-        <h1>SHONEN</h1>
-        <h2>STUDY ARC</h2>
-        <p>RISE ABOVE DISTRACTIONS</p>
-        <p>FOCUS | DISCIPLINE | EXCELLENCE</p>
-        <p class="creator">Created by Preetam Pawar</p>
+    <div class="arc-splash">
+        <div class="arc-eyebrow">
+            ✦ THE ULTIMATE STUDY EXPERIENCE ✦
+        </div>
+
+        <h1 class="arc-title">SHONEN</h1>
+        <h2 class="arc-subtitle">STUDY ARC</h2>
+
+        <div class="arc-line"></div>
+
+        <div class="arc-quote">
+            RISE ABOVE DISTRACTIONS
+        </div>
+
+        <div class="arc-tagline">
+            FOCUS &nbsp; | &nbsp; DISCIPLINE &nbsp; | &nbsp; EXCELLENCE
+        </div>
+
+        <div class="arc-creator-label">
+            DESIGNED &amp; CREATED BY
+        </div>
+
+        <div class="arc-creator-name">
+            PREETAM PAWAR
+        </div>
+
+        <div class="arc-version">
+            YOUR JOURNEY. YOUR DISCIPLINE. YOUR LEGACY.
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -72,7 +166,7 @@ if not st.session_state.intro_done:
     st.session_state.intro_done = True
     st.rerun()
 
-# ---------- END SPLASH SCREEN ----------
+# ---------- END INTRO ----------
 # --------------------------------------------------
 # 2. DESIGN
 # --------------------------------------------------

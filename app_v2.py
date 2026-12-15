@@ -1,3 +1,4 @@
+from spellchecker import SpellChecker
 import textwrap
 import time
 import streamlit as st
@@ -728,45 +729,190 @@ elif st.session_state.page == "Focus Domain":
             st.code(str(e))
 
 # --------------------------------------------------
-# 15. STUDY ACADEMY
+
+# --------------------------------------------------
+# 15. STUDY ACADEMY - UPDATED VERSION
 # --------------------------------------------------
 
 elif st.session_state.page == "Study Academy":
 
     st.title("📚 Study Academy")
+    st.caption("Your personal NCERT learning centre.")
 
-    st.write("Your academic learning centre.")
+    # Class and academic session
+    col1, col2 = st.columns(2)
+
+    with col1:
+        student_class = st.selectbox(
+            "Select your class",
+            [6, 7, 8, 9, 10, 11, 12],
+            index=3
+        )
+
+    with col2:
+        academic_session = st.selectbox(
+            "Academic session",
+            ["2026-27", "2025-26"]
+        )
+
+    # Subjects
+    subject_options = [
+        "Mathematics",
+        "Science",
+        "English",
+        "Social Science"
+    ]
+
+    if student_class in [11, 12]:
+        subject_options = [
+            "Physics",
+            "Chemistry",
+            "Mathematics",
+            "Biology",
+            "English",
+            "Computer Science"
+        ]
 
     subject = st.selectbox(
-        "Choose subject",
-        ["Mathematics", "Science", "English", "Social Science"]
+        "Choose your subject",
+        subject_options
     )
 
-    chapter = st.text_input("Chapter name")
+    st.divider()
 
-    st.info(
-        "NCERT notes, chapter explanations, quizzes and "
-        "AI study assistance will be added here."
+    st.subheader("📖 Chapter learning")
+
+    chapter = st.text_input(
+        "Enter chapter or topic name",
+        placeholder="Example: Motion, Trigonometry..."
     )
 
-    if st.button("Prepare Study PDF"):
+    question = st.text_area(
+        "What do you want to learn?",
+        placeholder="Example: Explain photosyntheis with examples."
+    )
 
-        content = (
-            f"Subject: {subject}\n"
-            f"Chapter: {chapter}\n\n"
-            "Add your study notes here."
+    # Spelling correction
+    academic_terms = {
+        "photosynthesis", "trigonometry", "photosynthetic",
+        "mitochondria", "chlorophyll", "electromagnetism",
+        "gravitational", "acceleration", "displacement",
+        "oxidation", "reduction", "quadratic", "polynomial",
+        "democracy", "constitution", "neuron", "friction",
+        "osmosis", "algebra", "geometry", "derivative",
+        "integration", "differentiation", "stoichiometry",
+        "isotopes", "biodiversity", "ecosystem"
+    }
+
+    def correct_spelling(text):
+        spell = SpellChecker()
+        words = text.split()
+        corrected_words = []
+
+        for word in words:
+            clean = word.strip(".,!?;:()[]{}")
+            punctuation = word[len(clean):]
+
+            if not clean or clean.lower() in academic_terms:
+                corrected_words.append(word)
+                continue
+
+            if clean.isupper() or any(char.isdigit() for char in clean):
+                corrected_words.append(word)
+                continue
+
+            corrected = spell.correction(clean.lower())
+
+            if corrected and clean[0].isupper():
+                corrected = corrected.capitalize()
+
+            corrected_words.append(
+                (corrected or clean) + punctuation
+            )
+
+        return " ".join(corrected_words)
+
+    if question.strip():
+        corrected_question = correct_spelling(question)
+
+        if corrected_question != question:
+            st.success("Spelling correction suggested")
+            st.write("**Original:**", question)
+            st.write("**Corrected:**", corrected_question)
+        else:
+            st.info("No spelling corrections suggested.")
+
+    else:
+        corrected_question = ""
+
+    st.divider()
+
+    # Official curriculum reference
+    st.subheader("📑 Official syllabus")
+
+    st.write(
+        "Check the official CBSE curriculum for your selected "
+        "class and academic session."
+    )
+
+    st.markdown(
+        "[Open CBSE Official Curriculum 2026-27]"
+        "(https://cbseacademic.nic.in/curriculum_2027.html)"
+    )
+
+    st.markdown(
+        "[Open NCERT Official Syllabus]"
+        "(https://ncert.nic.in/syllabus_nep.php)"
+    )
+
+    if student_class == 9 and academic_session == "2026-27":
+        st.info(
+            "Class 9 follows the revised 2026-27 curriculum. "
+            "Use the new Grade 9 syllabus and textbook rather "
+            "than an older chapter list."
         )
 
-        pdf_data = create_pdf(
-            "Study Academy Notes", content
-        )
+    st.divider()
 
-        st.download_button(
-            "Download Notes PDF",
-            data=pdf_data,
-            file_name="Study_Academy_Notes.pdf",
-            mime="application/pdf"
-        )
+    # PDF preparation
+    st.subheader("📄 Prepare your study PDF")
+
+    if st.button("Prepare Study PDF", use_container_width=True):
+
+        if not chapter.strip():
+            st.warning("Please enter a chapter or topic first.")
+
+        else:
+            content = (
+                f"Class: {student_class}\n"
+                f"Academic Session: {academic_session}\n"
+                f"Subject: {subject}\n"
+                f"Chapter: {chapter}\n\n"
+                f"Student Question:\n{corrected_question}\n\n"
+                "Official syllabus reference:\n"
+                "CBSE Academic Curriculum 2026-27\n\n"
+                "Note: This document contains your selected "
+                "study details and corrected question. "
+                "AI-generated chapter notes will be added "
+                "in the next integration."
+            )
+
+            pdf_data = create_pdf(
+                "Shonen Study Academy",
+                content
+            )
+
+            st.download_button(
+                "⬇️ Download Study PDF",
+                data=pdf_data,
+                file_name="Shonen_Study_Academy.pdf",
+                mime="application/pdf",
+                use_container_width=True
+            )
+
+# --------------------------------------------------
+# END STUDY ACADEMY
+# --------------------------------------------------
 
 # --------------------------------------------------
 # 16. JEE / NEET ZONE

@@ -1,83 +1,276 @@
 
 import streamlit as st
 from supabase import create_client
+from fpdf import FPDF
+from datetime import date
+import secrets
+import io
+
+# --------------------------------------------------
+# 1. PAGE CONFIGURATION
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="Shonen Study Arc",
     page_icon="⚔️",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Connect to Supabase
-try:
-    supabase = create_client(
-        st.secrets["SUPABASE_URL"],
-        st.secrets["SUPABASE_KEY"]
-    )
-except Exception:
-    st.error("Supabase connection failed. Check your Streamlit Secrets.")
-    st.stop()
+# --------------------------------------------------
+# 2. DESIGN
+# --------------------------------------------------
 
-# Session state
-if "user" not in st.session_state:
-    st.session_state.user = None
-
-if "page" not in st.session_state:
-    st.session_state.page = "Home"
-
-# Styling
 st.markdown("""
 <style>
 .stApp {
     background: #090A0F;
-    color: white;
+    color: #F4F4F5;
 }
 .block-container {
-    max-width: 1100px;
+    max-width: 1150px;
     padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 h1, h2, h3 {
     color: #F5B942 !important;
 }
-.tile {
+p, label, span {
+    color: #E5E7EB;
+}
+.arc-card {
     background: #171923;
     border: 1px solid #343746;
     border-radius: 16px;
-    padding: 25px 15px;
+    padding: 18px;
     text-align: center;
-    min-height: 120px;
+    min-height: 112px;
 }
-.tile h3 {
-    color: #F5B942;
+.arc-card h2 {
+    margin: 0;
+    font-size: 32px;
+}
+.arc-card h3 {
+    font-size: 15px;
+    margin-top: 8px;
 }
 div.stButton > button {
-    border-radius: 12px;
-    min-height: 48px;
+    border-radius: 10px;
+    min-height: 45px;
     font-weight: 600;
+    border: 1px solid #3A3D4B;
+}
+div.stButton > button:hover {
+    border-color: #F5B942;
+    color: #F5B942;
+}
+.student-id {
+    background: #171923;
+    border: 1px solid #F5B942;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: bold;
+    color: #F5B942;
+    letter-spacing: 2px;
+}
+.small-note {
+    color: #A1A1AA;
+    font-size: 13px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-def get_profile(user_id):
+# --------------------------------------------------
+# 3. SESSION STATE
+# --------------------------------------------------
+
+defaults = {
+    "access_token": None,
+    "refresh_token": None,
+    "user_id": None,
+    "user_email": None,
+    "page": "Home"
+}
+
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
+# --------------------------------------------------
+# 4. SUPABASE CONNECTION
+# --------------------------------------------------
+
+try:
+    supabase_url = st.secrets["SUPABASE_URL"]
+    supabase_key = st.secrets["SUPABASE_KEY"]
+
+    supabase = create_client(supabase_url, supabase_key)
+
+except Exception as e:
+    st.error("Supabase connection failed.")
+    st.write("Check your Streamlit Cloud Secrets.")
+    st.code(str(e))
+    st.stop()
+
+# Restore session after Streamlit reruns
+if st.session_state.access_token and st.session_state.refresh_token:
+    try:
+        supabase.auth.set_session(
+            st.session_state.access_token,
+            st.session_state.refresh_token
+        )
+    except Exception:
+        st.session_state.access_token = None
+        st.session_state.refresh_token = None
+        st.session_state.user_id = None
+        st.session_state.user_email = None
+
+# --------------------------------------------------
+# 5. AUTHENTICATION HELPERS
+# --------------------------------------------------
+
+def save_session(response):
+    if response.user is None or response.session is None:
+        return False
+
+    st.session_state.user_id = response.user.id
+    st.session_state.user_email = response.user.email
+    st.session_state.access_token = response.session.access_token
+    st.session_state.refresh_token = response.session.refresh_token
+
+    return True
+
+def logout():
+    try:
+        supabase.auth.sign_out()
+    except Exception:
+        pass
+
+    st.session_state.access_token = None
+    st.session_state.refresh_token = None
+    st.session_state.user_id = None
+    st.session_state.user_email = None
+    st.session_state.page = "Home"
+    st.rerun()
+
+# --------------------------------------------------
+# 6. STUDENT PROFILE
+# --------------------------------------------------
+
+def get_or_create_profile(user_id):
     result = (
         supabase.table("profiles")
         .select("*")
         .eq("id", user_id)
-        .single()
+        .limit(1)
         .execute()
     )
-    return result.data
 
-def logout():
-    st.session_state.user = None
-    st.session_state.page = "Home"
-    st.rerun()
+    if result.data:
+        return result.data[0]
 
-# LOGIN / REGISTRATION
-if not st.session_state.user:
+    # Recovery if the registration trigger did not create a profile
+    student_id = "SAR-" + secrets.token_hex(5).upper()
 
-    st.title("⚔️ SHONEN STUDY ARC")
-    st.caption("FOCUS • DISCIPLINE • EXCELLENCE")
+    new_profile = {
+        "id": user_id,
+        "student_id": student_id,
+        "display_name": "Student",
+        "class_level": "Not set",
+        "exam": "Not set"
+    }
+
+    supabase.table("profiles").insert(new_profile).execute()
+
+    result = (
+        supabase.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+    )
+
+    if not result.data:
+        raise Exception("Profile could not be created.")
+
+    return result.data[0]
+
+# --------------------------------------------------
+# 7. PDF GENERATOR
+# --------------------------------------------------
+
+def clean_pdf_text(value):
+    return str(value).encode(
+        "latin-1", errors="replace"
+    ).decode("latin-1")
+
+def create_pdf(title, content):
+    class StudyPDF(FPDF):
+        def header(self):
+            self.set_font("Arial", "B", 10)
+            self.set_text_color(35, 55, 90)
+            self.cell(0, 8, "SHONEN STUDY ARC", align="L")
+            self.ln(12)
+
+        def footer(self):
+            self.set_y(-15)
+            self.set_font("Arial", "I", 8)
+            self.set_text_color(120, 120, 120)
+            self.cell(
+                0, 10,
+                f"Created by Preetam Pawar | Page {self.page_no()}",
+                align="C"
+            )
+
+    pdf = StudyPDF()
+    pdf.set_auto_page_break(auto=True, margin=20)
+    pdf.add_page()
+
+    pdf.set_font("Arial", "B", 20)
+    pdf.set_text_color(30, 55, 95)
+    pdf.multi_cell(0, 12, clean_pdf_text(title))
+    pdf.ln(5)
+
+    pdf.set_draw_color(220, 165, 60)
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.ln(8)
+
+    pdf.set_font("Arial", "", 11)
+    pdf.set_text_color(35, 35, 35)
+
+    for line in str(content).splitlines():
+        if line.strip().startswith("#"):
+            pdf.ln(3)
+            pdf.set_font("Arial", "B", 14)
+            pdf.set_text_color(35, 55, 90)
+            pdf.multi_cell(0, 8, clean_pdf_text(line.strip("# ")))
+            pdf.set_font("Arial", "", 11)
+            pdf.set_text_color(35, 35, 35)
+        elif line.strip():
+            pdf.multi_cell(0, 7, clean_pdf_text(line))
+        else:
+            pdf.ln(3)
+
+    return bytes(pdf.output())
+
+# --------------------------------------------------
+# 8. LOGIN AND REGISTRATION
+# --------------------------------------------------
+
+if not st.session_state.user_id:
+
+    st.markdown(
+        "<h1 style='text-align:center;'>⚔️ SHONEN STUDY ARC</h1>",
+        unsafe_allow_html=True
+    )
+    st.markdown(
+        "<p style='text-align:center;'>FOCUS • DISCIPLINE • EXCELLENCE</p>",
+        unsafe_allow_html=True
+    )
+
+    st.divider()
 
     login_tab, register_tab = st.tabs(
         ["Student Login", "New Registration"]
@@ -86,49 +279,64 @@ if not st.session_state.user:
     with login_tab:
         st.subheader("Welcome Back")
 
-        email = st.text_input("Email address", key="login_email")
-        password = st.text_input(
-            "Password", type="password", key="login_password"
-        )
+        with st.form("login_form"):
+            email = st.text_input("Email address")
+            password = st.text_input(
+                "Password", type="password"
+            )
+            login_button = st.form_submit_button(
+                "Login", use_container_width=True
+            )
 
-        if st.button("Login", use_container_width=True):
+        if login_button:
             try:
                 response = supabase.auth.sign_in_with_password({
-                    "email": email,
+                    "email": email.strip(),
                     "password": password
                 })
 
-                st.session_state.user = response.user
-                st.success("Login successful!")
-                st.rerun()
+                if save_session(response):
+                    st.success("Login successful!")
+                    st.rerun()
+                else:
+                    st.error("No active login session was returned.")
 
             except Exception as e:
-                st.error(f"Login failed: {e}")
+                st.error("Login failed.")
+                st.code(str(e))
 
     with register_tab:
         st.subheader("Create Your Student Account")
 
-        name = st.text_input("Your name", key="reg_name")
-        class_level = st.selectbox(
-            "Your class",
-            [f"Class {i}" for i in range(6, 13)]
-        )
-        exam = st.selectbox(
-            "Your target",
-            ["School", "IIT JEE", "NEET", "Other"]
-        )
-        email = st.text_input("Email address", key="reg_email")
-        password = st.text_input(
-            "Create password",
-            type="password",
-            key="reg_password"
-        )
+        with st.form("registration_form"):
+            name = st.text_input("Your full name")
 
-        if st.button("Create Account", use_container_width=True):
-            if not name.strip() or not email.strip() or len(password) < 8:
-                st.warning(
-                    "Enter your name and email. Password must be at least 8 characters."
-                )
+            class_level = st.selectbox(
+                "Your class",
+                [f"Class {i}" for i in range(6, 13)]
+            )
+
+            exam = st.selectbox(
+                "Your target",
+                ["School", "IIT JEE", "NEET", "Other"]
+            )
+
+            email = st.text_input("Email address")
+
+            password = st.text_input(
+                "Create password (minimum 8 characters)",
+                type="password"
+            )
+
+            register_button = st.form_submit_button(
+                "Create Account", use_container_width=True
+            )
+
+        if register_button:
+            if not name.strip() or not email.strip():
+                st.warning("Please enter your name and email.")
+            elif len(password) < 8:
+                st.warning("Password must contain at least 8 characters.")
             else:
                 try:
                     response = supabase.auth.sign_up({
@@ -143,90 +351,432 @@ if not st.session_state.user:
                         }
                     })
 
-                    if response.session:
-                        st.session_state.user = response.user
-                        st.success("Account created!")
+                    if save_session(response):
+                        st.success("Account created successfully!")
                         st.rerun()
                     else:
                         st.success(
-                            "Registration successful! Check your email "
-                            "to confirm your account, then log in."
+                            "Registration successful! Please check your "
+                            "email and confirm your account. Then log in."
                         )
 
                 except Exception as e:
-                    st.error(f"Registration failed: {e}")
+                    st.error("Registration failed.")
+                    st.code(str(e))
 
     st.stop()
 
-# STUDENT DASHBOARD
-user = st.session_state.user
+# --------------------------------------------------
+# 9. LOAD STUDENT PROFILE
+# --------------------------------------------------
 
 try:
-    profile = get_profile(user.id)
-except Exception:
-    st.error("Could not load your student profile.")
-    st.info("Try logging out and logging in again.")
-    if st.button("Logout"):
-        logout()
-    st.stop()
-
-st.title("⚔️ SHONEN STUDY ARC")
-st.caption("YOUR PERSONAL STUDY & DISCIPLINE SYSTEM")
-
-st.success(f"Welcome, {profile.get('display_name') or 'Student'}!")
-
-st.markdown("### Your Student Identity")
-
-st.code(profile["student_id"], language=None)
-st.caption("Keep this ID safe. Use your registered email and password to log in.")
-
-st.markdown("---")
-st.markdown("### Your Training Ground")
-
-tiles = [
-    ("📅", "Timetable Studio"),
-    ("🎯", "Focus Domain"),
-    ("📚", "Study Academy"),
-    ("🧠", "JEE / NEET Zone"),
-    ("💪", "Physical Training"),
-    ("⚔️", "Sensei Corner"),
-    ("🏆", "Progress & XP"),
-    ("👤", "My Profile")
-]
-
-for start in range(0, len(tiles), 2):
-    columns = st.columns(2)
-    for col, tile in zip(columns, tiles[start:start + 2]):
-        emoji, label = tile
-        with col:
-            st.markdown(
-                f'<div class="tile"><h2>{emoji}</h2>'
-                f'<h3>{label}</h3></div>',
-                unsafe_allow_html=True
-            )
-            if st.button(
-                f"Open {label}",
-                key=label,
-                use_container_width=True
-            ):
-                st.session_state.page = label
-                st.rerun()
-
-st.markdown("---")
-
-if st.session_state.page == "My Profile":
-    st.subheader("My Student Profile")
-    st.write("Name:", profile.get("display_name"))
-    st.write("Class:", profile.get("class_level"))
-    st.write("Target:", profile.get("exam"))
-    st.write("Student ID:", profile.get("student_id"))
-
-elif st.session_state.page != "Home":
-    st.info(
-        f"{st.session_state.page} will be built in the next development phase."
+    profile = get_or_create_profile(
+        st.session_state.user_id
     )
 
-if st.button("Logout"):
-    logout()
+except Exception as e:
+    st.error("Could not load or create your student profile.")
+    st.write("Technical details:")
+    st.code(str(e))
+    st.info(
+        "Check your Supabase profiles table and Row Level Security policies."
+    )
 
-st.caption("Created by Preetam Pawar")
+    if st.button("Logout and try again"):
+        logout()
+
+    st.stop()
+
+# --------------------------------------------------
+# 10. SIDEBAR
+# --------------------------------------------------
+
+with st.sidebar:
+    st.title("⚔️ STUDY ARC")
+
+    st.write(
+        f"Welcome, {profile.get('display_name', 'Student')}"
+    )
+
+    st.caption("YOUR STUDENT ID")
+
+    st.code(profile.get("student_id", "Not generated"))
+
+    st.divider()
+
+    navigation = [
+        "Home",
+        "My Profile",
+        "Timetable Studio",
+        "Focus Domain",
+        "Study Academy",
+        "JEE / NEET Zone",
+        "Physical Training",
+        "Sensei Corner",
+        "Progress & XP"
+    ]
+
+    for item in navigation:
+        if st.button(item, use_container_width=True):
+            st.session_state.page = item
+            st.rerun()
+
+    st.divider()
+
+    if st.button("Logout", use_container_width=True):
+        logout()
+
+    st.caption("Created by Preetam Pawar")
+
+# --------------------------------------------------
+# 11. HOME DASHBOARD
+# --------------------------------------------------
+
+if st.session_state.page == "Home":
+
+    st.title("Your Training Ground")
+
+    st.write(
+        f"Welcome back, {profile.get('display_name', 'Student')}!"
+    )
+
+    st.markdown("### Choose Your Mission")
+
+    tiles = [
+        ("📅", "Timetable Studio"),
+        ("🎯", "Focus Domain"),
+        ("📚", "Study Academy"),
+        ("🧠", "JEE / NEET Zone"),
+        ("💪", "Physical Training"),
+        ("⚔️", "Sensei Corner"),
+        ("🏆", "Progress & XP"),
+        ("👤", "My Profile")
+    ]
+
+    for start in range(0, len(tiles), 2):
+        columns = st.columns(2)
+
+        for column, tile in zip(
+            columns, tiles[start:start + 2]
+        ):
+            emoji, label = tile
+
+            with column:
+                st.markdown(
+                    f"""
+                    <div class="arc-card">
+                        <h2>{emoji}</h2>
+                        <h3>{label}</h3>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+                if st.button(
+                    f"Open {label}",
+                    key=f"home_{label}",
+                    use_container_width=True
+                ):
+                    st.session_state.page = label
+                    st.rerun()
+
+# --------------------------------------------------
+# 12. MY PROFILE
+# --------------------------------------------------
+
+elif st.session_state.page == "My Profile":
+
+    st.title("My Student Profile")
+
+    st.markdown(
+        f"<div class='student-id'>{profile['student_id']}</div>",
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
+    st.write("**Name:**", profile.get("display_name"))
+    st.write("**Class:**", profile.get("class_level"))
+    st.write("**Exam target:**", profile.get("exam"))
+    st.write("**Email:**", st.session_state.user_email)
+
+    st.info(
+        "Your Student ID is unique. Use your registered email "
+        "and password to sign in on another device."
+    )
+
+# --------------------------------------------------
+# 13. TIMETABLE STUDIO
+# --------------------------------------------------
+
+elif st.session_state.page == "Timetable Studio":
+
+    st.title("📅 Timetable Studio")
+
+    st.write("Create and save your daily study timetable.")
+
+    study_date = st.date_input(
+        "Timetable date", value=date.today()
+    )
+
+    timetable_text = st.text_area(
+        "Write your timetable",
+        height=250,
+        placeholder=(
+            "6:00 AM - Wake up\n"
+            "7:00 AM - Mathematics\n"
+            "9:00 AM - School\n"
+            "5:00 PM - Science revision"
+        )
+    )
+
+    if st.button("Save Timetable", use_container_width=True):
+
+        if not timetable_text.strip():
+            st.warning("Please enter your timetable first.")
+        else:
+            try:
+                supabase.table("timetables").insert({
+                    "user_id": st.session_state.user_id,
+                    "schedule": {
+                        "date": str(study_date),
+                        "content": timetable_text
+                    }
+                }).execute()
+
+                st.success("Your timetable has been saved!")
+
+            except Exception as e:
+                st.error("Could not save timetable.")
+                st.code(str(e))
+
+    st.divider()
+
+    st.subheader("Download Timetable PDF")
+
+    if timetable_text.strip():
+        pdf_data = create_pdf(
+            "My Daily Study Timetable",
+            f"Date: {study_date}\n\n{timetable_text}"
+        )
+
+        st.download_button(
+            "Download PDF",
+            data=pdf_data,
+            file_name="Shonen_Study_Timetable.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+
+# --------------------------------------------------
+# 14. FOCUS DOMAIN
+# --------------------------------------------------
+
+elif st.session_state.page == "Focus Domain":
+
+    st.title("🎯 Focus Domain")
+
+    st.write("Complete a focused study session.")
+
+    focus_minutes = st.number_input(
+        "How many minutes will you study?",
+        min_value=5,
+        max_value=180,
+        value=25,
+        step=5
+    )
+
+    focus_task = st.text_input(
+        "Your mission",
+        placeholder="Example: Complete 20 mathematics questions"
+    )
+
+    st.info(
+        "The full-screen study mode and Chrome website blocker "
+        "will be added in a later development phase."
+    )
+
+    if st.button("Complete Study Session"):
+
+        try:
+            supabase.table("study_progress").insert({
+                "user_id": st.session_state.user_id,
+                "focus_minutes": int(focus_minutes),
+                "tasks_completed": 1 if focus_task.strip() else 0
+            }).execute()
+
+            st.success("Study session recorded! Keep going.")
+
+        except Exception as e:
+            st.error("Could not save your session.")
+            st.code(str(e))
+
+# --------------------------------------------------
+# 15. STUDY ACADEMY
+# --------------------------------------------------
+
+elif st.session_state.page == "Study Academy":
+
+    st.title("📚 Study Academy")
+
+    st.write("Your academic learning centre.")
+
+    subject = st.selectbox(
+        "Choose subject",
+        ["Mathematics", "Science", "English", "Social Science"]
+    )
+
+    chapter = st.text_input("Chapter name")
+
+    st.info(
+        "NCERT notes, chapter explanations, quizzes and "
+        "AI study assistance will be added here."
+    )
+
+    if st.button("Prepare Study PDF"):
+
+        content = (
+            f"Subject: {subject}\n"
+            f"Chapter: {chapter}\n\n"
+            "Add your study notes here."
+        )
+
+        pdf_data = create_pdf(
+            "Study Academy Notes", content
+        )
+
+        st.download_button(
+            "Download Notes PDF",
+            data=pdf_data,
+            file_name="Study_Academy_Notes.pdf",
+            mime="application/pdf"
+        )
+
+# --------------------------------------------------
+# 16. JEE / NEET ZONE
+# --------------------------------------------------
+
+elif st.session_state.page == "JEE / NEET Zone":
+
+    st.title("🧠 JEE / NEET Arena")
+
+    st.write("Your competitive examination preparation centre.")
+
+    st.info(
+        "Formula sheets, DPP practice, mock tests and "
+        "JEE/NEET revision tools will be developed here."
+    )
+
+# --------------------------------------------------
+# 17. PHYSICAL TRAINING
+# --------------------------------------------------
+
+elif st.session_state.page == "Physical Training":
+
+    st.title("💪 Physical Training Arc")
+
+    workout = st.selectbox(
+        "Choose your training",
+        [
+            "Home Calisthenics",
+            "Strength Training",
+            "Yoga and Posture",
+            "Cardio and Stamina"
+        ]
+    )
+
+    duration = st.selectbox(
+        "Workout duration",
+        [20, 30, 45, 60]
+    )
+
+    st.write("**Training:**", workout)
+    st.write("**Duration:**", f"{duration} minutes")
+
+    st.info(
+        "Personalised workout plans and training progress "
+        "will be added in the next phase."
+    )
+
+# --------------------------------------------------
+# 18. SENSEI CORNER
+# --------------------------------------------------
+
+elif st.session_state.page == "Sensei Corner":
+
+    st.title("⚔️ Sensei Corner")
+
+    reflection = st.text_area(
+        "What did you achieve today?",
+        height=150
+    )
+
+    if st.button("Save Reflection"):
+
+        if reflection.strip():
+            st.success("Reflection written! Keep improving.")
+        else:
+            st.warning("Write something before saving.")
+
+    st.info(
+        "AI Sensei mentoring and daily mindset missions "
+        "will be added in the next phase."
+    )
+
+# --------------------------------------------------
+# 19. PROGRESS AND XP
+# --------------------------------------------------
+
+elif st.session_state.page == "Progress & XP":
+
+    st.title("🏆 Progress & XP")
+
+    try:
+        result = (
+            supabase.table("study_progress")
+            .select("*")
+            .eq("user_id", st.session_state.user_id)
+            .execute()
+        )
+
+        records = result.data or []
+
+        total_minutes = sum(
+            row.get("focus_minutes", 0) for row in records
+        )
+
+        total_tasks = sum(
+            row.get("tasks_completed", 0) for row in records
+        )
+
+        col1, col2 = st.columns(2)
+
+        col1.metric("Focus Minutes", total_minutes)
+        col2.metric("Tasks Completed", total_tasks)
+
+        st.metric("Total XP", total_minutes + total_tasks * 10)
+
+    except Exception as e:
+        st.error("Could not load progress.")
+        st.code(str(e))
+
+# --------------------------------------------------
+# 20. FOOTER
+# --------------------------------------------------
+
+st.divider()
+
+st.markdown(
+    "<p style='text-align:center;color:#A1A1AA;'>"
+    "SHONEN STUDY ARC • FOCUS • DISCIPLINE • EXCELLENCE"
+    "</p>",
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    "<p style='text-align:center;color:#A1A1AA;'>"
+    "Created by Preetam Pawar"
+    "</p>",
+    unsafe_allow_html=True
+)

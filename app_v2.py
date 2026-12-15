@@ -134,6 +134,42 @@ if not st.session_state.intro_done:
     st.session_state.intro_done = True
     st.rerun()
 
+# ---------- GEMINI AI CONNECTION ----------
+
+GEMINI_API_KEY = st.secrets.get("GEMINI_API_KEY", "")
+
+gemini_client = (
+    genai.Client(api_key=GEMINI_API_KEY)
+    if GEMINI_API_KEY else None
+)
+
+def ask_gemini(prompt):
+
+    if gemini_client is None:
+        return "Gemini API key is missing. Please check Streamlit Secrets."
+
+    models = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash-lite"
+    ]
+
+    for model in models:
+        try:
+            response = gemini_client.models.generate_content(
+                model=model,
+                contents=prompt
+            )
+
+            if response.text:
+                return response.text
+
+        except Exception:
+            continue
+
+    return "AI could not generate a response. Please check your Gemini API access and model availability."
+
+# ---------- END GEMINI CONNECTION ----------
 # ---------- END INTRO ----------
 # 2. DESIGN
 # --------------------------------------------------
@@ -875,6 +911,61 @@ elif st.session_state.page == "Study Academy":
 
     st.divider()
 
+# ---------- AI STUDY GENERATOR ----------
+
+st.subheader("🤖 Sensei AI - Study Assistant")
+
+study_type = st.selectbox(
+    "What should Sensei prepare?",
+    [
+        "Detailed NCERT Notes",
+        "Simple Chapter Explanation",
+        "Important Questions",
+        "Multiple Choice Quiz",
+        "Quick Revision Notes"
+    ]
+)
+
+if st.button("✨ Generate with Sensei AI"):
+
+    if not chapter.strip():
+        st.warning("Please enter a chapter name.")
+
+    elif not corrected_question.strip():
+        st.warning("Please enter what you want to learn.")
+
+    else:
+        prompt = f"""
+        You are an expert CBSE and NCERT study assistant.
+
+        Class: {student_class}
+        Academic Session: {academic_session}
+        Subject: {subject}
+        Chapter: {chapter}
+        Student request: {corrected_question}
+
+        Task: Prepare {study_type}.
+
+        Rules:
+        - Use age-appropriate language.
+        - Be accurate and educational.
+        - Follow the applicable NCERT/CBSE syllabus.
+        - Do not invent textbook facts or chapter content.
+        - Clearly mention if information cannot be verified.
+        - Use headings, examples and bullet points.
+        - Correct spelling mistakes in the student's question.
+        """
+
+        with st.spinner("Sensei is preparing your study material..."):
+            result = ask_gemini(prompt)
+
+        st.session_state.study_result = result
+
+if st.session_state.get("study_result"):
+    st.markdown("### 📖 Your Study Material")
+    st.markdown(st.session_state.study_result)
+
+# ---------- END AI STUDY GENERATOR ----------
     # PDF preparation
     st.subheader("📄 Prepare your study PDF")
 

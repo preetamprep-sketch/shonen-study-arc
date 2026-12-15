@@ -1,3 +1,4 @@
+import textwrap
 import time
 import streamlit as st
 from supabase import create_client
@@ -23,7 +24,7 @@ if "intro_done" not in st.session_state:
 
 if not st.session_state.intro_done:
 
-    st.markdown("""
+   st.markdown(textwrap.dedent("""
     <style>
     .arc-splash {
         min-height: 82vh;
@@ -160,7 +161,7 @@ if not st.session_state.intro_done:
             YOUR JOURNEY. YOUR DISCIPLINE. YOUR LEGACY.
         </div>
     </div>
-    """, unsafe_allow_html=True)
+   """), unsafe_allow_html=True)
 
     time.sleep(5)
     st.session_state.intro_done = True

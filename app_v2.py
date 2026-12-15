@@ -1,4 +1,4 @@
-
+import time
 import streamlit as st
 from supabase import create_client
 from fpdf import FPDF
@@ -11,12 +11,68 @@ import io
 # --------------------------------------------------
 
 st.set_page_config(
-    page_title="Shonen Study Arc",
-    page_icon="⚔️",
+    page_title="Shonen Study Arc — Created by Preetam Pawar",
+    page_icon="logo.png",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
+# ---------- SHONEN STUDY ARC SPLASH SCREEN ----------
+if "intro_done" not in st.session_state:
+    st.session_state.intro_done = False
 
+if not st.session_state.intro_done:
+
+    st.markdown("""
+    <style>
+    .splash {
+        background: #090A0F;
+        min-height: 75vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border-radius: 18px;
+        padding: 30px;
+    }
+    .splash h1 {
+        color: white;
+        font-size: 55px;
+        margin-bottom: 0;
+        letter-spacing: 5px;
+    }
+    .splash h2 {
+        color: #F59E0B;
+        font-size: 42px;
+        margin-top: 0;
+    }
+    .splash p {
+        color: white;
+        font-size: 16px;
+        letter-spacing: 2px;
+    }
+    .creator {
+        color: #F59E0B !important;
+        margin-top: 35px;
+        letter-spacing: 1px !important;
+    }
+    </style>
+
+    <div class="splash">
+        <p>AI STUDY & DISCIPLINE SYSTEM</p>
+        <h1>SHONEN</h1>
+        <h2>STUDY ARC</h2>
+        <p>RISE ABOVE DISTRACTIONS</p>
+        <p>FOCUS | DISCIPLINE | EXCELLENCE</p>
+        <p class="creator">Created by Preetam Pawar</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    time.sleep(3)
+    st.session_state.intro_done = True
+    st.rerun()
+
+# ---------- END SPLASH SCREEN ----------
 # --------------------------------------------------
 # 2. DESIGN
 # --------------------------------------------------

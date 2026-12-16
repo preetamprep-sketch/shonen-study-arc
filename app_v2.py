@@ -275,10 +275,24 @@ except Exception as e:
 
 LOGIN_STORAGE_KEY = "shonen_study_arc_session"
 
-# --------------------------------------------------
-# 5. AUTHENTICATION HELPERS
+# Restore Supabase session after Streamlit reruns
+if st.session_state.access_token and st.session_state.refresh_token:
+    try:
+        supabase.auth.set_session(
+            st.session_state.access_token,
+            st.session_state.refresh_token
+        )
+
+    except Exception:
+        st.session_state.access_token = None
+        st.session_state.refresh_token = None
+        st.session_state.user_id = None
+        st.session_state.user_email = None
+
 # --------------------------------------------------
 
+# 5. AUTHENTICATION HELPERS
+# --------------------------------------------------
 
 def save_session(response):
     if response.user is None or response.session is None:
@@ -289,29 +303,11 @@ def save_session(response):
     st.session_state.access_token = response.session.access_token
     st.session_state.refresh_token = response.session.refresh_token
 
-    # Save session on this device
-    session_data = {
-        "access_token": response.session.access_token,
-        "refresh_token": response.session.refresh_token,
-        "user_id": response.user.id,
-        "user_email": response.user.email
-    }
-
-    localS.setItem(
-        LOGIN_STORAGE_KEY,
-        session_data
-    )
-
     return True
 
 def logout():
     try:
         supabase.auth.sign_out()
-    except Exception:
-        pass
-
-    try:
-        localS.deleteItem(LOGIN_STORAGE_KEY)
     except Exception:
         pass
 

@@ -899,7 +899,6 @@ elif st.session_state.page == "Study Academy":
 
 # ---------- AI STUDY GENERATOR ----------
 
-
 # ---------- COMPLETE NCERT CHAPTER NOTES ----------
 
 st.subheader("🤖 Sensei AI - Complete Chapter Notes")
@@ -913,8 +912,8 @@ if st.button("✨ Generate Complete Chapter Notes", use_container_width=True):
 
   if not chapter.strip():
     st.warning("Please enter a chapter name.")
-    else:
-        prompt = f"""
+  else:
+    prompt = f"""
 You are an expert CBSE and NCERT teacher.
 
 Prepare COMPLETE, DETAILED NOTES for the ENTIRE chapter.
@@ -923,6 +922,8 @@ Class: {student_class}
 Academic Session: {academic_session}
 Subject: {subject}
 Chapter: {chapter}
+"""
+
 
 IMPORTANT INSTRUCTIONS:
 

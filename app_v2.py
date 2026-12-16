@@ -262,9 +262,15 @@ try:
     supabase_key = st.secrets["SUPABASE_KEY"]
 
     supabase = create_client(supabase_url, supabase_key)
-    
     localS = LocalStorage()
-    # Persistent login storage key
+
+except Exception as e:
+    st.error("Supabase connection failed.")
+    st.write("Check your Streamlit Cloud Secrets.")
+    st.code(str(e))
+    st.stop()
+
+# Keep this OUTSIDE the try-except block
 LOGIN_STORAGE_KEY = "shonen_study_arc_session"
 
 except Exception as e:

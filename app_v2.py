@@ -262,6 +262,8 @@ try:
     supabase_key = st.secrets["SUPABASE_KEY"]
 
     supabase = create_client(supabase_url, supabase_key)
+    
+    localS = LocalStorage()
 
 except Exception as e:
     st.error("Supabase connection failed.")

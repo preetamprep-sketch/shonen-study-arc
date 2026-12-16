@@ -4,3 +4,4 @@ supabase
 fpdf2
 pyspellchecker
 google-genai
+streamlit-local-storage

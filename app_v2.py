@@ -911,9 +911,8 @@ st.write(
 
 if st.button("✨ Generate Complete Chapter Notes", use_container_width=True):
 
-    if not chapter.strip():
-        st.warning("Please enter a chapter name.")
-
+  if not chapter.strip():
+    st.warning("Please enter a chapter name.")
     else:
         prompt = f"""
 You are an expert CBSE and NCERT teacher.

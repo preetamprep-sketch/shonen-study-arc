@@ -290,6 +290,7 @@ if st.session_state.access_token and st.session_state.refresh_token:
 # 5. AUTHENTICATION HELPERS
 # --------------------------------------------------
 
+
 def save_session(response):
     if response.user is None or response.session is None:
         return False
@@ -299,20 +300,20 @@ def save_session(response):
     st.session_state.access_token = response.session.access_token
     st.session_state.refresh_token = response.session.refresh_token
 
+    # Save session on this device
+    session_data = {
+        "access_token": response.session.access_token,
+        "refresh_token": response.session.refresh_token,
+        "user_id": response.user.id,
+        "user_email": response.user.email
+    }
+
+    localS.setItem(
+        LOGIN_STORAGE_KEY,
+        session_data
+    )
+
     return True
-
-def logout():
-    try:
-        supabase.auth.sign_out()
-    except Exception:
-        pass
-
-    st.session_state.access_token = None
-    st.session_state.refresh_token = None
-    st.session_state.user_id = None
-    st.session_state.user_email = None
-    st.session_state.page = "Home"
-    st.rerun()
 
 # --------------------------------------------------
 # 6. STUDENT PROFILE

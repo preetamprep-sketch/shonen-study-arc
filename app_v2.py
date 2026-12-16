@@ -571,6 +571,12 @@ except Exception as e:
 # --------------------------------------------------
 
 with st.sidebar:
+    if st.session_state.user_id:
+    st.divider()
+    st.caption(f"Logged in: {st.session_state.user_email}")
+
+    if st.button("🚪 Logout", use_container_width=True):
+        logout()
     st.title("⚔️ STUDY ARC")
 
     st.write(

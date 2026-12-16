@@ -1020,6 +1020,8 @@ if st.session_state.get("study_result"):
 # --------------------------------------------------
 
 # --------------------------------------------------
+
+# --------------------------------------------------
 # JEE / NEET ARENA
 # --------------------------------------------------
 
@@ -1029,38 +1031,42 @@ elif st.session_state.page == "JEE / NEET Zone":
     st.write("Your competitive examination preparation centre.")
 
     exam_type = st.selectbox(
-        "Choose your examination",
-        ["IIT JEE", "NEET"]
+        "Choose examination",
+        ["IIT JEE", "NEET"],
+        key="jee_exam_type"
     )
 
     student_class = st.selectbox(
-        "Select your class",
-        ["Class 11", "Class 12", "Dropper"]
+        "Choose class",
+        ["Class 11", "Class 12", "Dropper"],
+        key="jee_student_class"
     )
 
-    subject = st.selectbox(
-        "Choose subject",
-        ["Physics", "Chemistry", "Mathematics", "Biology"]
+    subjects = (
+        ["Physics", "Chemistry", "Mathematics"]
         if exam_type == "IIT JEE"
         else ["Physics", "Chemistry", "Biology"]
     )
 
-    jee_chapter = st.text_input(
-        "🔍 Search or enter chapter name",
-        placeholder="Example: Laws of Motion"
+    subject = st.selectbox(
+        "Choose subject",
+        subjects,
+        key="jee_subject"
     )
 
-    if st.button(
-        "✨ Generate Complete Chapter Notes",
-        use_container_width=True
-    ):
+    jee_chapter = st.text_input(
+        "Enter chapter or topic name",
+        key="jee_chapter_input"
+    )
+
+    if st.button("Generate Complete Notes", use_container_width=True):
 
         if not jee_chapter.strip():
             st.warning("Please enter a chapter name.")
 
         else:
             prompt = f"""
-You are an expert competitive exam teacher.
+You are an expert competitive examination teacher.
 
 Prepare detailed chapter-wise notes.
 
@@ -1070,22 +1076,20 @@ Subject: {subject}
 Chapter: {jee_chapter}
 
 Include:
-1. All important concepts.
+1. Important concepts.
 2. Detailed explanations.
 3. Important formulas and derivations.
 4. Solved examples.
-5. Important exam tricks.
+5. Exam strategies.
 6. Common mistakes.
-7. Important previous-year-style questions.
+7. Previous-year-style questions (not falsely labelled as actual PYQs).
 8. Practice MCQs with answers.
 9. Quick revision sheet.
 
 Use clear headings and student-friendly language.
-Do not invent previous-year questions or claim
-that questions are actual PYQs unless verified.
 """
 
-            with st.spinner("Sensei is preparing your notes..."):
+            with st.spinner("Preparing your notes..."):
                 result = ask_gemini(prompt)
 
             st.session_state["jee_notes"] = result
@@ -1094,15 +1098,13 @@ that questions are actual PYQs unless verified.
     if st.session_state.get("jee_notes"):
         st.divider()
         st.subheader(
-            "📖 " + st.session_state.get(
-                "jee_chapter_name", "Chapter Notes"
-            )
+            st.session_state.get("jee_chapter_name", "Chapter Notes")
         )
-
         st.markdown(st.session_state["jee_notes"])
 
 # --------------------------------------------------
 # END JEE / NEET ARENA
+# --------------------------------------------------
 # --------------------------------------------------
 
 # --------------------------------------------------

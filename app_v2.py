@@ -315,6 +315,24 @@ def save_session(response):
 
     return True
 
+def logout():
+    try:
+        supabase.auth.sign_out()
+    except Exception:
+        pass
+
+    try:
+        localS.deleteItem(LOGIN_STORAGE_KEY)
+    except Exception:
+        pass
+
+    st.session_state.access_token = None
+    st.session_state.refresh_token = None
+    st.session_state.user_id = None
+    st.session_state.user_email = None
+    st.session_state.page = "Home"
+
+    st.rerun()
 # --------------------------------------------------
 # 6. STUDENT PROFILE
 # --------------------------------------------------

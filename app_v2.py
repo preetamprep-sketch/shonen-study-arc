@@ -1018,19 +1018,92 @@ if st.session_state.get("study_result"):
 # --------------------------------------------------
 
 # --------------------------------------------------
-# 16. JEE / NEET ZONE
+
+# --------------------------------------------------
+# JEE / NEET ARENA
 # --------------------------------------------------
 
 elif st.session_state.page == "JEE / NEET Zone":
 
     st.title("🧠 JEE / NEET Arena")
-
     st.write("Your competitive examination preparation centre.")
 
-    st.info(
-        "Formula sheets, DPP practice, mock tests and "
-        "JEE/NEET revision tools will be developed here."
+    exam_type = st.selectbox(
+        "Choose your examination",
+        ["IIT JEE", "NEET"]
     )
+
+    student_class = st.selectbox(
+        "Select your class",
+        ["Class 11", "Class 12", "Dropper"]
+    )
+
+    subject = st.selectbox(
+        "Choose subject",
+        ["Physics", "Chemistry", "Mathematics", "Biology"]
+        if exam_type == "IIT JEE"
+        else ["Physics", "Chemistry", "Biology"]
+    )
+
+    jee_chapter = st.text_input(
+        "🔍 Search or enter chapter name",
+        placeholder="Example: Laws of Motion"
+    )
+
+    if st.button(
+        "✨ Generate Complete Chapter Notes",
+        use_container_width=True
+    ):
+
+        if not jee_chapter.strip():
+            st.warning("Please enter a chapter name.")
+
+        else:
+            prompt = f"""
+You are an expert competitive exam teacher.
+
+Prepare detailed chapter-wise notes.
+
+Examination: {exam_type}
+Class: {student_class}
+Subject: {subject}
+Chapter: {jee_chapter}
+
+Include:
+1. All important concepts.
+2. Detailed explanations.
+3. Important formulas and derivations.
+4. Solved examples.
+5. Important exam tricks.
+6. Common mistakes.
+7. Important previous-year-style questions.
+8. Practice MCQs with answers.
+9. Quick revision sheet.
+
+Use clear headings and student-friendly language.
+Do not invent previous-year questions or claim
+that questions are actual PYQs unless verified.
+"""
+
+            with st.spinner("Sensei is preparing your notes..."):
+                result = ask_gemini(prompt)
+
+            st.session_state["jee_notes"] = result
+            st.session_state["jee_chapter_name"] = jee_chapter
+
+    if st.session_state.get("jee_notes"):
+        st.divider()
+        st.subheader(
+            "📖 " + st.session_state.get(
+                "jee_chapter_name", "Chapter Notes"
+            )
+        )
+
+        st.markdown(st.session_state["jee_notes"])
+
+# --------------------------------------------------
+# END JEE / NEET ARENA
+# --------------------------------------------------
 
 # --------------------------------------------------
 # 17. PHYSICAL TRAINING

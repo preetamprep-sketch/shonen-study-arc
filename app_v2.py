@@ -254,6 +254,8 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 # --------------------------------------------------
+
+# --------------------------------------------------
 # 4. SUPABASE CONNECTION
 # --------------------------------------------------
 
@@ -262,6 +264,7 @@ try:
     supabase_key = st.secrets["SUPABASE_KEY"]
 
     supabase = create_client(supabase_url, supabase_key)
+
     localS = LocalStorage()
 
 except Exception as e:
@@ -270,27 +273,7 @@ except Exception as e:
     st.code(str(e))
     st.stop()
 
-# Keep this OUTSIDE the try-except block
 LOGIN_STORAGE_KEY = "shonen_study_arc_session"
-
-except Exception as e:
-    st.error("Supabase connection failed.")
-    st.write("Check your Streamlit Cloud Secrets.")
-    st.code(str(e))
-    st.stop()
-
-# Restore session after Streamlit reruns
-if st.session_state.access_token and st.session_state.refresh_token:
-    try:
-        supabase.auth.set_session(
-            st.session_state.access_token,
-            st.session_state.refresh_token
-        )
-    except Exception:
-        st.session_state.access_token = None
-        st.session_state.refresh_token = None
-        st.session_state.user_id = None
-        st.session_state.user_email = None
 
 # --------------------------------------------------
 # 5. AUTHENTICATION HELPERS

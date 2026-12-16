@@ -264,6 +264,8 @@ try:
     supabase = create_client(supabase_url, supabase_key)
     
     localS = LocalStorage()
+    # Persistent login storage key
+LOGIN_STORAGE_KEY = "shonen_study_arc_session"
 
 except Exception as e:
     st.error("Supabase connection failed.")

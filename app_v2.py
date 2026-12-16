@@ -768,7 +768,9 @@ elif st.session_state.page == "Focus Domain":
 # --------------------------------------------------
 
 # --------------------------------------------------
-# 15. STUDY ACADEMY - UPDATED VERSION
+
+# --------------------------------------------------
+# 15. STUDY ACADEMY
 # --------------------------------------------------
 
 elif st.session_state.page == "Study Academy":
@@ -776,7 +778,6 @@ elif st.session_state.page == "Study Academy":
     st.title("📚 Study Academy")
     st.caption("Your personal NCERT learning centre.")
 
-    # Class and academic session
     col1, col2 = st.columns(2)
 
     with col1:
@@ -792,7 +793,6 @@ elif st.session_state.page == "Study Academy":
             ["2026-27", "2025-26"]
         )
 
-    # Subjects
     subject_options = [
         "Mathematics",
         "Science",
@@ -816,104 +816,44 @@ elif st.session_state.page == "Study Academy":
     )
 
     st.divider()
-
-    st.subheader("📖 Chapter learning")
+    st.subheader("📖 Chapter Learning")
 
     chapter = st.text_input(
         "Enter chapter or topic name",
         placeholder="Example: Motion, Trigonometry..."
     )
 
-   
-
-    # Spelling correction
-    academic_terms = {
-        "photosynthesis", "trigonometry", "photosynthetic",
-        "mitochondria", "chlorophyll", "electromagnetism",
-        "gravitational", "acceleration", "displacement",
-        "oxidation", "reduction", "quadratic", "polynomial",
-        "democracy", "constitution", "neuron", "friction",
-        "osmosis", "algebra", "geometry", "derivative",
-        "integration", "differentiation", "stoichiometry",
-        "isotopes", "biodiversity", "ecosystem"
-    }
-
-    def correct_spelling(text):
-        spell = SpellChecker()
-        words = text.split()
-        corrected_words = []
-
-        for word in words:
-            clean = word.strip(".,!?;:()[]{}")
-            punctuation = word[len(clean):]
-
-            if not clean or clean.lower() in academic_terms:
-                corrected_words.append(word)
-                continue
-
-            if clean.isupper() or any(char.isdigit() for char in clean):
-                corrected_words.append(word)
-                continue
-
-            corrected = spell.correction(clean.lower())
-
-            if corrected and clean[0].isupper():
-                corrected = corrected.capitalize()
-
-            corrected_words.append(
-                (corrected or clean) + punctuation
-            )
-
-        return " ".join(corrected_words)
-
-   
-
     st.divider()
+    st.subheader("📑 Official Syllabus")
 
-    # Official curriculum reference
-    st.subheader("📑 Official syllabus")
-
-    st.write(
-        "Check the official CBSE curriculum for your selected "
-        "class and academic session."
+    st.markdown(
+        "[Open CBSE Official Curriculum](https://cbseacademic.nic.in/)"
     )
 
     st.markdown(
-        "[Open CBSE Official Curriculum 2026-27]"
-        "(https://cbseacademic.nic.in/curriculum_2027.html)"
-    )
-
-    st.markdown(
-        "[Open NCERT Official Syllabus]"
-        "(https://ncert.nic.in/syllabus_nep.php)"
+        "[Open NCERT Official Syllabus](https://ncert.nic.in/)"
     )
 
     if student_class == 9 and academic_session == "2026-27":
         st.info(
-            "Class 9 follows the revised 2026-27 curriculum. "
-            "Use the new Grade 9 syllabus and textbook rather "
-            "than an older chapter list."
+            "Check the revised 2026-27 curriculum "
+            "for your selected class."
         )
 
     st.divider()
+    st.subheader("🤖 Sensei AI - Complete Chapter Notes")
 
-# ---------- AI STUDY GENERATOR ----------
+    if st.button(
+        "✨ Generate Complete Chapter Notes",
+        use_container_width=True
+    ):
 
-# ---------- COMPLETE NCERT CHAPTER NOTES ----------
+        if not chapter.strip():
+            st.warning("Please enter a chapter name.")
 
-st.subheader("🤖 Sensei AI - Complete Chapter Notes")
+        else:
 
-st.write(
-    "Generate detailed, chapter-wise study notes "
-    "for your selected NCERT subject."
-)
-
-if st.button("✨ Generate Complete Chapter Notes", use_container_width=True):
-
-  if not chapter.strip():
-    st.warning("Please enter a chapter name.")
-  else:
-    prompt = f"""
+            prompt = f"""
 You are an expert CBSE and NCERT teacher.
 
 Prepare COMPLETE, DETAILED NOTES for the ENTIRE chapter.
@@ -922,8 +862,6 @@ Class: {student_class}
 Academic Session: {academic_session}
 Subject: {subject}
 Chapter: {chapter}
-"""
-
 
 IMPORTANT INSTRUCTIONS:
 
@@ -932,89 +870,52 @@ IMPORTANT INSTRUCTIONS:
 3. Explain every important concept in detail.
 4. Include definitions, keywords and important facts.
 5. Include examples and applications.
-6. Include formulas and explain their symbols wherever relevant.
+6. Include formulas and explain their symbols.
 7. Include tables, comparisons and classifications.
-8. Include important textbook concepts and information boxes
-   when they can be verified.
+8. Include textbook information boxes when verifiable.
 9. Include important exam questions with answers.
 10. End with a chapter summary and quick revision sheet.
 11. Use simple, student-friendly language.
-12. Organise the notes with clear headings and subheadings.
-13. Do not skip important topics.
-14. Do not invent NCERT textbook content or claim that
-    unverified content is directly from the textbook.
-15. If the chapter or syllabus cannot be verified, clearly
-    mention this limitation.
+12. Do not skip important topics.
+13. Do not invent textbook content.
+14. Clearly mention if syllabus information cannot be verified.
 
 Generate comprehensive notes for the WHOLE chapter.
 Do not ask the student what they want to learn.
 """
 
-        with st.spinner(
-            "Sensei is preparing your complete chapter notes..."
-        ):
-            result = ask_gemini(prompt)
+            with st.spinner(
+                "Sensei is preparing your complete chapter notes..."
+            ):
+                result = ask_gemini(prompt)
 
-        st.session_state.study_result = result
+            st.session_state.study_result = result
+            st.session_state.study_chapter = chapter
 
-if st.session_state.get("study_result"):
-    st.divider()
-    st.subheader("📖 Complete Chapter Notes")
-    st.markdown(st.session_state.study_result)
+    if st.session_state.get("study_result"):
 
-    if st.button("📄 Prepare PDF from These Notes"):
-        pdf_data = create_pdf(
-            f"{chapter} - Complete Notes",
-            st.session_state.study_result
-        )
+        st.divider()
+        st.subheader("📖 Complete Chapter Notes")
 
-        st.download_button(
-            "⬇️ Download Complete Chapter PDF",
-            data=pdf_data,
-            file_name="Complete_Chapter_Notes.pdf",
-            mime="application/pdf"
-        )
+        st.markdown(st.session_state.study_result)
 
-# ---------- END COMPLETE CHAPTER NOTES ----------
-# ---------- END AI STUDY GENERATOR ----------
-    # PDF preparation
-    st.subheader("📄 Prepare your study PDF")
-
-    if st.button("Prepare Study PDF", use_container_width=True):
-
-        if not chapter.strip():
-            st.warning("Please enter a chapter or topic first.")
-
-        else:
-            content = (
-                f"Class: {student_class}\n"
-                f"Academic Session: {academic_session}\n"
-                f"Subject: {subject}\n"
-                f"Chapter: {chapter}\n\n"
-                f"Student Question:\n{corrected_question}\n\n"
-                "Official syllabus reference:\n"
-                "CBSE Academic Curriculum 2026-27\n\n"
-                "Note: This document contains your selected "
-                "study details and corrected question. "
-                "AI-generated chapter notes will be added "
-                "in the next integration."
-            )
+        if st.button("📄 Prepare PDF from These Notes"):
 
             pdf_data = create_pdf(
-                "Shonen Study Academy",
-                content
+                f"{st.session_state.study_chapter} - Complete Notes",
+                st.session_state.study_result
             )
 
             st.download_button(
-                "⬇️ Download Study PDF",
+                "⬇️ Download Complete Chapter PDF",
                 data=pdf_data,
-                file_name="Shonen_Study_Academy.pdf",
-                mime="application/pdf",
-                use_container_width=True
+                file_name="Complete_Chapter_Notes.pdf",
+                mime="application/pdf"
             )
 
 # --------------------------------------------------
 # END STUDY ACADEMY
+# --------------------------------------------------
 # --------------------------------------------------
 
 # --------------------------------------------------

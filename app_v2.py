@@ -780,63 +780,331 @@ elif st.session_state.page == "My Profile":
 # 13. TIMETABLE STUDIO
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# 13. TIMETABLE STUDIO
+# --------------------------------------------------
+
 elif st.session_state.page == "Timetable Studio":
 
     st.title("📅 Timetable Studio")
+    st.write("Build your daily routine automatically.")
 
-    st.write("Create and save your daily study timetable.")
+    # Initialize timetable storage
+    if "timetable_rows" not in st.session_state:
+        st.session_state.timetable_rows = []
+
+    if "timetable_version" not in st.session_state:
+        st.session_state.timetable_version = 0
+
+    st.subheader("1. Tell us about your routine")
 
     study_date = st.date_input(
-        "Timetable date", value=date.today()
+        "Timetable date",
+        value=date.today()
     )
 
-    timetable_text = st.text_area(
-        "Write your timetable",
-        height=250,
-        placeholder=(
-            "6:00 AM - Wake up\n"
-            "7:00 AM - Mathematics\n"
-            "9:00 AM - School\n"
-            "5:00 PM - Science revision"
+    col1, col2 = st.columns(2)
+
+    with col1:
+        wake_time = st.time_input(
+            "When do you wake up?",
+            value=time(5, 30)
         )
-    )
 
-    if st.button("Save Timetable", use_container_width=True):
+        school_start = st.time_input(
+            "School starts at",
+            value=time(8, 0)
+        )
 
-        if not timetable_text.strip():
-            st.warning("Please enter your timetable first.")
-        else:
-            try:
-                supabase.table("timetables").insert({
-                    "user_id": st.session_state.user_id,
-                    "schedule": {
-                        "date": str(study_date),
-                        "content": timetable_text
-                    }
-                }).execute()
+        school_end = st.time_input(
+            "School ends at",
+            value=time(14, 30)
+        )
 
-                st.success("Your timetable has been saved!")
+    with col2:
+        sleep_time = st.time_input(
+            "When do you sleep?",
+            value=time(22, 0)
+        )
 
-            except Exception as e:
-                st.error("Could not save timetable.")
-                st.code(str(e))
+        study_hours = st.number_input(
+            "Daily self-study hours",
+            min_value=1,
+            max_value=8,
+            value=3
+        )
+
+        homework_hours = st.number_input(
+            "Homework hours",
+            min_value=0,
+            max_value=4,
+            value=1
+        )
 
     st.divider()
 
-    st.subheader("Download Timetable PDF")
+    st.subheader("2. Customize your routine")
 
-    if timetable_text.strip():
+    training = st.checkbox(
+        "Include physical training",
+        value=True
+    )
+
+    training_minutes = 60
+
+    if training:
+        training_minutes = st.select_slider(
+            "Training duration",
+            options=[30, 45, 60, 75, 90, 120],
+            value=60,
+            format_func=lambda x: f"{x} minutes"
+        )
+
+    extra_revision = st.checkbox(
+        "Include an extra revision session",
+        value=True
+    )
+
+    morning_revision = st.checkbox(
+        "Include morning revision",
+        value=False
+    )
+
+    st.divider()
+
+    # --------------------------------------------------
+    # GENERATE TIMETABLE
+    # --------------------------------------------------
+
+    if st.button(
+        "⚡ Generate My Timetable",
+        use_container_width=True
+    ):
+
+        def minutes(value):
+            return value.hour * 60 + value.minute
+
+        def show_time(value):
+            value = value % 1440
+            hour = value // 60
+            minute = value % 60
+
+            suffix = "AM" if hour < 12 else "PM"
+            display_hour = hour % 12
+
+            if display_hour == 0:
+                display_hour = 12
+
+            return f"{display_hour}:{minute:02d} {suffix}"
+
+        wake = minutes(wake_time)
+        sleep = minutes(sleep_time)
+        school_start_min = minutes(school_start)
+        school_end_min = minutes(school_end)
+
+        if sleep <= wake:
+            sleep += 1440
+
+        if school_end_min <= school_start_min:
+            school_end_min += 1440
+
+        if not (
+            wake < school_start_min < school_end_min < sleep
+        ):
+            st.error(
+                "Please check your timings. The order should be "
+                "wake-up, school start, school end, and sleep."
+            )
+
+        else:
+
+            rows = []
+            cursor = wake
+
+            def add_task(name, duration):
+                global_dummy = None
+                nonlocal_dummy = None
+
+                global_cursor = cursor
+
+                rows.append({
+                    "Start": show_time(global_cursor),
+                    "End": show_time(global_cursor + duration),
+                    "Activity": name
+                })
+
+                return global_cursor + duration
+
+            # Morning routine
+            cursor = add_task("Wake up and freshen up", 30)
+            cursor = add_task("Breakfast and preparation", 30)
+
+            if morning_revision:
+                if cursor + 30 <= school_start_min:
+                    cursor = add_task("Morning revision", 30)
+                else:
+                    st.warning(
+                        "There wasn't enough time for morning revision. "
+                        "You can add it manually in the timetable."
+                    )
+
+            # School
+            rows.append({
+                "Start": show_time(school_start_min),
+                "End": show_time(school_end_min),
+                "Activity": "School / Classes"
+            })
+
+            cursor = school_end_min
+
+            # After-school routine
+            cursor = add_task("Rest and lunch", 45)
+            cursor = add_task("Freshen up and prepare", 15)
+
+            if training:
+                cursor = add_task(
+                    "Physical Training",
+                    training_minutes
+                )
+
+            if homework_hours > 0:
+                cursor = add_task(
+                    "Homework",
+                    int(homework_hours * 60)
+                )
+
+            # Divide study into focused sessions
+            remaining = int(study_hours * 60)
+            session_number = 1
+
+            while remaining > 0:
+
+                session_length = min(50, remaining)
+
+                cursor = add_task(
+                    f"Focused Study Session {session_number}",
+                    session_length
+                )
+
+                remaining -= session_length
+                session_number += 1
+
+                if remaining > 0:
+                    cursor = add_task("Short Break", 10)
+
+            cursor = add_task("Dinner and family time", 45)
+
+            if extra_revision:
+                cursor = add_task("Extra Revision", 30)
+
+            cursor = add_task("Prepare for tomorrow", 15)
+
+            st.session_state.timetable_rows = rows
+            st.session_state.timetable_version += 1
+
+            if cursor > sleep:
+                st.warning(
+                    "Your generated routine goes beyond your sleep time. "
+                    "Reduce study, homework or training hours, or edit "
+                    "the timetable below."
+                )
+            else:
+                st.success("Your timetable has been generated!")
+
+    # --------------------------------------------------
+    # EDIT GENERATED TIMETABLE
+    # --------------------------------------------------
+
+    if st.session_state.timetable_rows:
+
+        st.divider()
+        st.subheader("3. Edit Your Timetable")
+
+        st.caption(
+            "Change activity names and timings directly in the table. "
+            "You can also add or delete rows."
+        )
+
+        edited_timetable = st.data_editor(
+            st.session_state.timetable_rows,
+            num_rows="dynamic",
+            use_container_width=True,
+            key=f"timetable_editor_{st.session_state.timetable_version}"
+        )
+
+        edited_rows = edited_timetable.to_dict(
+            orient="records"
+        )
+
+        # --------------------------------------------------
+        # SAVE TIMETABLE
+        # --------------------------------------------------
+
+        if st.button(
+            "💾 Save Timetable",
+            use_container_width=True
+        ):
+
+            schedule_data = {
+                "date": str(study_date),
+                "content": edited_rows
+            }
+
+            if st.session_state.is_guest:
+                st.session_state.timetable_rows = edited_rows
+                st.info(
+                    "Guest timetable is available in this session. "
+                    "Create an account to save it to your account."
+                )
+
+            else:
+                try:
+                    supabase.table("timetables").insert({
+                        "user_id": st.session_state.user_id,
+                        "schedule": schedule_data
+                    }).execute()
+
+                    st.session_state.timetable_rows = edited_rows
+                    st.success("Your timetable has been saved!")
+
+                except Exception as e:
+                    st.error("Could not save timetable.")
+                    st.code(str(e))
+
+        # --------------------------------------------------
+        # DOWNLOAD PDF
+        # --------------------------------------------------
+
+        st.divider()
+        st.subheader("4. Download Your Timetable")
+
+        pdf_text = f"Date: {study_date}\n\n"
+
+        for row in edited_rows:
+            pdf_text += (
+                f"{row.get('Start', '')} - "
+                f"{row.get('End', '')} | "
+                f"{row.get('Activity', '')}\n"
+            )
+
         pdf_data = create_pdf(
             "My Daily Study Timetable",
-            f"Date: {study_date}\n\n{timetable_text}"
+            pdf_text
         )
 
         st.download_button(
-            "Download PDF",
+            "📄 Download Timetable PDF",
             data=pdf_data,
             file_name="Shonen_Study_Timetable.pdf",
             mime="application/pdf",
             use_container_width=True
+        )
+
+    else:
+        st.info(
+            "Answer the questions above and click "
+            "'Generate My Timetable' to get started."
         )
 
 # --------------------------------------------------

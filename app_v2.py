@@ -349,9 +349,40 @@ def logout():
 # --------------------------------------------------
 
 def clean_pdf_text(value):
-    return str(value).encode(
-        "latin-1", errors="replace"
-    ).decode("latin-1")
+    """Convert text to characters supported by FPDF's built-in Arial font."""
+    text = str(value).replace("\\t", "    ")
+    return text.encode("latin-1", errors="replace").decode("latin-1")
+
+
+def pdf_write_wrapped(pdf, value, line_height=7, wrap_width=88):
+    """
+    Safely write long AI-generated lines.
+    Splitting long unbroken strings prevents FPDF's
+    'Not enough horizontal space to render a single character' error.
+    """
+    value = clean_pdf_text(value)
+
+    if not value:
+        pdf.ln(3)
+        return
+
+    wrapped_lines = textwrap.wrap(
+        value,
+        width=wrap_width,
+        break_long_words=True,
+        break_on_hyphens=True,
+        replace_whitespace=True,
+        drop_whitespace=True
+    )
+
+    if not wrapped_lines:
+        pdf.ln(3)
+        return
+
+    for wrapped_line in wrapped_lines:
+        # Use an explicit effective page width rather than width=0.
+        pdf.multi_cell(pdf.epw, line_height, wrapped_line)
+
 
 def create_pdf(title, content):
     class StudyPDF(FPDF):
@@ -372,31 +403,40 @@ def create_pdf(title, content):
             )
 
     pdf = StudyPDF()
+    pdf.set_margins(10, 12, 10)
     pdf.set_auto_page_break(auto=True, margin=20)
     pdf.add_page()
 
     pdf.set_font("Arial", "B", 20)
     pdf.set_text_color(30, 55, 95)
-    pdf.multi_cell(0, 12, clean_pdf_text(title))
+    pdf_write_wrapped(pdf, title, line_height=12, wrap_width=48)
     pdf.ln(5)
 
     pdf.set_draw_color(220, 165, 60)
-    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
     pdf.ln(8)
 
-    pdf.set_font("Arial", "", 11)
-    pdf.set_text_color(35, 35, 35)
-
     for line in str(content).splitlines():
-        if line.strip().startswith("#"):
+        stripped = line.strip()
+
+        if stripped.startswith("#"):
             pdf.ln(3)
             pdf.set_font("Arial", "B", 14)
             pdf.set_text_color(35, 55, 90)
-            pdf.multi_cell(0, 8, clean_pdf_text(line.strip("# ")))
+            pdf_write_wrapped(
+                pdf,
+                stripped.lstrip("# ").strip(),
+                line_height=8,
+                wrap_width=68
+            )
             pdf.set_font("Arial", "", 11)
             pdf.set_text_color(35, 35, 35)
-        elif line.strip():
-            pdf.multi_cell(0, 7, clean_pdf_text(line))
+
+        elif stripped:
+            pdf.set_font("Arial", "", 11)
+            pdf.set_text_color(35, 35, 35)
+            pdf_write_wrapped(pdf, line, line_height=7, wrap_width=88)
+
         else:
             pdf.ln(3)
 
@@ -609,6 +649,62 @@ if not st.session_state.user_id and not st.session_state.is_guest:
 # --------------------------------------------------
 # LOAD STUDENT PROFILE
 # --------------------------------------------------
+
+
+# --------------------------------------------------
+# STUDENT PROFILE HELPER
+# --------------------------------------------------
+
+def get_or_create_profile(user_id):
+    """Load the student's profile, creating a basic one if it is missing."""
+    result = (
+        supabase.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+    )
+
+    if result.data:
+        return result.data[0]
+
+    display_name = "Student"
+    class_level = "Not set"
+    exam = "Not set"
+
+    # Try to use the metadata supplied during registration.
+    try:
+        auth_result = supabase.auth.get_user()
+        auth_user = getattr(auth_result, "user", None)
+        metadata = getattr(auth_user, "user_metadata", None) or {}
+        display_name = metadata.get("display_name") or display_name
+        class_level = metadata.get("class_level") or class_level
+        exam = metadata.get("exam") or exam
+    except Exception:
+        pass
+
+    new_profile = {
+        "id": user_id,
+        "student_id": "SAR-" + secrets.token_hex(5).upper(),
+        "display_name": display_name,
+        "class_level": class_level,
+        "exam": exam
+    }
+
+    supabase.table("profiles").insert(new_profile).execute()
+
+    result = (
+        supabase.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+    )
+
+    if not result.data:
+        raise Exception("Profile could not be created or retrieved.")
+
+    return result.data[0]
 
 
 # --------------------------------------------------
@@ -851,13 +947,13 @@ elif st.session_state.page == "Timetable Studio":
         value=True
     )
 
-    training_minutes = 60
+    training_minutes = 45
 
     if training:
         training_minutes = st.select_slider(
             "Training duration",
-            options=[30, 45, 60, 75, 90, 120],
-            value=60,
+            options=[30, 45, 60],
+            value=45,
             format_func=lambda x: f"{x} minutes"
         )
 
@@ -923,9 +1019,6 @@ elif st.session_state.page == "Timetable Studio":
             cursor = wake
 
             def add_task(name, duration):
-                global_dummy = None
-                nonlocal_dummy = None
-
                 global_cursor = cursor
 
                 rows.append({
@@ -936,18 +1029,36 @@ elif st.session_state.page == "Timetable Studio":
 
                 return global_cursor + duration
 
-            # Morning routine
-            cursor = add_task("Wake up and freshen up", 30)
-            cursor = add_task("Breakfast and preparation", 30)
+            # Morning routine: never schedule an activity over school time.
+            morning_tasks = [
+                ("Wake up and freshen up", 30),
+                ("Breakfast and preparation", 30)
+            ]
+
+            for task_name, planned_minutes in morning_tasks:
+                available = school_start_min - cursor
+                if available <= 0:
+                    break
+
+                actual_minutes = min(planned_minutes, available)
+                cursor = add_task(task_name, actual_minutes)
 
             if morning_revision:
                 if cursor + 30 <= school_start_min:
                     cursor = add_task("Morning revision", 30)
                 else:
                     st.warning(
-                        "There wasn't enough time for morning revision. "
-                        "You can add it manually in the timetable."
+                        "There wasn't enough free time before school "
+                        "for the full morning revision session."
                     )
+
+            if cursor < school_start_min:
+                rows.append({
+                    "Start": show_time(cursor),
+                    "End": show_time(school_start_min),
+                    "Activity": "Personal time / get ready for school"
+                })
+                cursor = school_start_min
 
             # School
             rows.append({
@@ -1137,18 +1248,24 @@ elif st.session_state.page == "Focus Domain":
 
     if st.button("Complete Study Session"):
 
-        try:
-            supabase.table("study_progress").insert({
-                "user_id": st.session_state.user_id,
-                "focus_minutes": int(focus_minutes),
-                "tasks_completed": 1 if focus_task.strip() else 0
-            }).execute()
+        if st.session_state.is_guest:
+            st.info(
+                "Guest mode: this session is not saved to an account. "
+                "Create an account to keep your study progress."
+            )
+        else:
+            try:
+                supabase.table("study_progress").insert({
+                    "user_id": st.session_state.user_id,
+                    "focus_minutes": int(focus_minutes),
+                    "tasks_completed": 1 if focus_task.strip() else 0
+                }).execute()
 
-            st.success("Study session recorded! Keep going.")
+                st.success("Study session recorded! Keep going.")
 
-        except Exception as e:
-            st.error("Could not save your session.")
-            st.code(str(e))
+            except Exception as e:
+                st.error("Could not save your session.")
+                st.code(str(e))
 
 # --------------------------------------------------
 
@@ -1457,34 +1574,40 @@ elif st.session_state.page == "Progress & XP":
 
     st.title("🏆 Progress & XP")
 
-    try:
-        result = (
-            supabase.table("study_progress")
-            .select("*")
-            .eq("user_id", st.session_state.user_id)
-            .execute()
+    if st.session_state.is_guest:
+        st.info(
+            "Progress tracking is available after you create a student account. "
+            "Guest sessions are not linked to a permanent profile."
         )
+    else:
+        try:
+            result = (
+                supabase.table("study_progress")
+                .select("*")
+                .eq("user_id", st.session_state.user_id)
+                .execute()
+            )
 
-        records = result.data or []
+            records = result.data or []
 
-        total_minutes = sum(
-            row.get("focus_minutes", 0) for row in records
-        )
+            total_minutes = sum(
+                row.get("focus_minutes", 0) for row in records
+            )
 
-        total_tasks = sum(
-            row.get("tasks_completed", 0) for row in records
-        )
+            total_tasks = sum(
+                row.get("tasks_completed", 0) for row in records
+            )
 
-        col1, col2 = st.columns(2)
+            col1, col2 = st.columns(2)
 
-        col1.metric("Focus Minutes", total_minutes)
-        col2.metric("Tasks Completed", total_tasks)
+            col1.metric("Focus Minutes", total_minutes)
+            col2.metric("Tasks Completed", total_tasks)
 
-        st.metric("Total XP", total_minutes + total_tasks * 10)
+            st.metric("Total XP", total_minutes + total_tasks * 10)
 
-    except Exception as e:
-        st.error("Could not load progress.")
-        st.code(str(e))
+        except Exception as e:
+            st.error("Could not load progress.")
+            st.code(str(e))
 
 # --------------------------------------------------
 # 20. FOOTER

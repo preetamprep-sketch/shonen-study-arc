@@ -239,12 +239,10 @@ if not st.session_state.intro_done:
         <div class="arc-line"></div>
         <div class="arc-quote">RISE ABOVE DISTRACTIONS</div>
         <div class="arc-tagline">FOCUS&nbsp;&nbsp; • &nbsp;&nbsp;DISCIPLINE&nbsp;&nbsp; • &nbsp;&nbsp;EXCELLENCE</div>
-
         <div class="arc-creator-wrap">
             <div class="arc-creator-label">DESIGNED &amp; CREATED BY</div>
             <div class="arc-creator-name">PREETAM PAWAR</div>
         </div>
-
         <div class="arc-version">YOUR JOURNEY. YOUR DISCIPLINE. YOUR LEGACY.</div>
     </div>
     """

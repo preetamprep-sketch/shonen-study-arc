@@ -350,21 +350,25 @@ def logout():
 # MY PROFILE
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# 12. MY PROFILE
+# --------------------------------------------------
+
 elif st.session_state.page == "My Profile":
 
     st.title("My Student Profile")
 
     if st.session_state.is_guest:
 
-        st.info("You are currently using Guest Mode.")
+        st.info("You are using Guest Mode.")
 
         st.write("**Account type:** Guest")
         st.write("**Student ID:** Not available")
         st.write("**Email:** Not registered")
 
         st.warning(
-            "Create a student account to get your personal "
-            "Student ID and profile."
+            "Create an account to get your personal Student ID."
         )
 
     else:

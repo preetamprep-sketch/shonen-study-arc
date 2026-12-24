@@ -178,66 +178,197 @@ def ask_gemini(prompt):
 
 st.markdown("""
 <style>
+/* SHONEN STUDY ARC — CINEMATIC NIGHT THEME */
+:root {
+    --arc-bg: #080B14;
+    --arc-panel: #111827;
+    --arc-panel-2: #172235;
+    --arc-border: rgba(148, 163, 184, .22);
+    --arc-text: #F4F7FB;
+    --arc-muted: #B7C2D2;
+    --arc-gold: #F6C453;
+    --arc-cyan: #67D5E8;
+}
+
+/* Deep midnight background with slow, subtle colour movement */
 .stApp {
-    background: #090A0F;
-    color: #F4F4F5;
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(36, 91, 125, .23), transparent 34%),
+        radial-gradient(ellipse at 88% 18%, rgba(133, 85, 27, .18), transparent 32%),
+        linear-gradient(145deg, #080B14 0%, #0B1220 48%, #090D18 100%);
+    background-size: 140% 140%;
+    animation: arcAtmosphere 24s ease-in-out infinite alternate;
+    color: var(--arc-text) !important;
+}
+@keyframes arcAtmosphere {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
 }
 .block-container {
-    max-width: 1150px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
+    max-width: 1220px;
+    padding-top: 2.2rem;
+    padding-bottom: 4rem;
 }
-h1, h2, h3 {
-    color: #F5B942 !important;
+
+/* Consistent readable typography */
+html, body, [class*="css"], .stApp,
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+    color: var(--arc-text);
 }
-p, label, span {
-    color: #E5E7EB;
+h1, h2, h3, h4, h5, h6 {
+    color: #F8D477 !important;
+    letter-spacing: .2px;
+}
+h1 { font-weight: 800 !important; }
+h2, h3 { font-weight: 700 !important; }
+p, li, label, .stCaption, [data-testid="stCaptionContainer"] {
+    color: #E1E8F1 !important;
+}
+small, .small-note, [data-testid="stWidgetHelp"] {
+    color: var(--arc-muted) !important;
+}
+a, a:visited { color: var(--arc-cyan) !important; }
+
+/* Main panels and cards */
+.arc-card, [data-testid="stMetric"], [data-testid="stForm"],
+[data-testid="stExpander"], [data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(17, 24, 39, .88);
+    border: 1px solid var(--arc-border);
+    border-radius: 18px;
 }
 .arc-card {
-    background: #171923;
-    border: 1px solid #343746;
-    border-radius: 16px;
-    padding: 18px;
+    padding: 20px;
     text-align: center;
     min-height: 112px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.18);
 }
-.arc-card h2 {
-    margin: 0;
-    font-size: 32px;
+.arc-card h2 { margin: 0; font-size: 32px; }
+.arc-card h3 { font-size: 15px; margin-top: 8px; }
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #101A2A 0%, #0B1220 100%);
+    border-right: 1px solid rgba(103, 213, 232, .18);
 }
-.arc-card h3 {
-    font-size: 15px;
-    margin-top: 8px;
+section[data-testid="stSidebar"] * {
+    color: #EDF4FC !important;
 }
-div.stButton > button {
-    border-radius: 10px;
-    min-height: 45px;
-    font-weight: 600;
-    border: 1px solid #3A3D4B;
+
+/* Text inputs, number inputs, date/time fields and dropdowns */
+.stTextInput input, .stNumberInput input, .stDateInput input,
+.stTimeInput input, .stTextArea textarea,
+[data-baseweb="input"] input, [data-baseweb="textarea"] textarea {
+    background: #101B2B !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid #40516A !important;
+    border-radius: 10px !important;
+    caret-color: var(--arc-gold) !important;
 }
-div.stButton > button:hover {
-    border-color: #F5B942;
-    color: #F5B942;
+.stTextInput input::placeholder, .stTextArea textarea::placeholder {
+    color: #AAB7C8 !important;
+    -webkit-text-fill-color: #AAB7C8 !important;
 }
-.student-id {
-    background: #171923;
-    border: 1px solid #F5B942;
-    padding: 15px;
+div[data-baseweb="select"] > div {
+    background: #101B2B !important;
+    color: #FFFFFF !important;
+    border-color: #40516A !important;
+    border-radius: 10px !important;
+}
+div[data-baseweb="select"] span, div[data-baseweb="select"] input {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+ul[data-testid="stSelectboxVirtualDropdown"], [role="listbox"],
+li[role="option"], [data-baseweb="popover"] {
+    background: #152238 !important;
+    color: #FFFFFF !important;
+}
+li[role="option"]:hover { background: #263B58 !important; }
+[data-testid="stRadio"] label, [data-testid="stCheckbox"] label {
+    color: #EDF4FC !important;
+}
+
+/* Buttons — clear contrast and restrained glow */
+div.stButton > button, div.stFormSubmitButton > button,
+[data-testid="stDownloadButton"] button {
+    background: linear-gradient(115deg, #E9B949 0%, #F6D77D 100%) !important;
+    color: #111827 !important;
+    border: 1px solid #F8D477 !important;
+    border-radius: 11px !important;
+    min-height: 44px;
+    font-weight: 750 !important;
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+div.stButton > button p, div.stFormSubmitButton > button p,
+[data-testid="stDownloadButton"] button p {
+    color: #111827 !important;
+    font-weight: 750 !important;
+}
+div.stButton > button:hover, div.stFormSubmitButton > button:hover,
+[data-testid="stDownloadButton"] button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(246, 196, 83, .22);
+    filter: brightness(1.04);
+}
+
+/* Tables and data editor */
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {
+    border: 1px solid var(--arc-border);
     border-radius: 12px;
-    text-align: center;
-    font-size: 23px;
-    font-weight: bold;
-    color: #F5B942;
-    letter-spacing: 2px;
+    overflow: hidden;
 }
-.small-note {
-    color: #A1A1AA;
-    font-size: 13px;
+[data-testid="stDataFrame"] *, [data-testid="stDataEditor"] * {
+    color: #EDF4FC !important;
+}
+
+/* Metrics, dividers, alerts and expanders */
+[data-testid="stMetricValue"] { color: #F8D477 !important; }
+[data-testid="stMetricLabel"] { color: #D6E0EC !important; }
+hr { border-color: rgba(148, 163, 184, .22) !important; }
+[data-testid="stAlert"] { border-radius: 12px; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {
+    color: #F4F7FB !important;
+}
+
+/* Student ID panel */
+.student-id {
+    background: linear-gradient(120deg, #14253A, #172235);
+    border: 1px solid rgba(246,196,83,.7);
+    padding: 16px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #F8D477 !important;
+    letter-spacing: 2px;
+    box-shadow: 0 8px 26px rgba(0,0,0,.2);
+}
+.small-note { color: #B7C2D2 !important; font-size: 13px; }
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    .stApp { animation: none; }
+    div.stButton > button { transition: none; }
 }
 </style>
 """, unsafe_allow_html=True)
 
 # --------------------------------------------------
+# Small reusable visual accents for the app's section headings
+st.markdown("""
+<style>
+[data-testid="stMain"] h1 {
+    text-shadow: 0 0 24px rgba(246, 196, 83, .13);
+}
+[data-testid="stMain"] h2 {
+    padding-bottom: .35rem;
+    border-bottom: 1px solid rgba(103, 213, 232, .18);
+}
+</style>
+""", unsafe_allow_html=True)
+
 # 3. SESSION STATE
 # --------------------------------------------------
 

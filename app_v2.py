@@ -610,81 +610,6 @@ if not st.session_state.user_id and not st.session_state.is_guest:
 # LOAD STUDENT PROFILE
 # --------------------------------------------------
 
-profile = None
-
-if st.session_state.user_id and not st.session_state.is_guest:
-
-    try:
-        profile = get_or_create_profile(
-            st.session_state.user_id
-        )
-
-    except Exception as e:
-        st.error("Could not load your student profile.")
-        st.code(str(e))
-        st.stop()
-
-# --------------------------------------------------
-# 10. SIDEBAR
-# --------------------------------------------------
-
-with st.sidebar:
-   if st.session_state.user_id:
-    st.divider()
-    st.caption(f"Logged in: {st.session_state.user_email}")
-
-    if st.button("🚪 Logout", use_container_width=True):
-        logout()
-    st.title("⚔️ STUDY ARC")
-
-   
-    if st.session_state.is_guest:
-        st.write("Welcome, Guest! Start your journey.")
-
-    else:
-        st.write(
-            f"Welcome back, {profile.get('display_name', 'Student')}!"
-        )
-
-
-else:
-    st.write(
-        f"Welcome back, {profile.get('display_name', 'Student')}!"
-    )
-
-    st.caption("YOUR STUDENT ID")
-
-    st.code(profile.get("student_id", "Not generated"))
-
-    st.divider()
-
-    navigation = [
-        "Home",
-        "My Profile",
-        "Timetable Studio",
-        "Focus Domain",
-        "Study Academy",
-        "JEE / NEET Zone",
-        "Physical Training",
-        "Sensei Corner",
-        "Progress & XP"
-    ]
-
-    for item in navigation:
-        if st.button(item, use_container_width=True):
-            st.session_state.page = item
-            st.rerun()
-
-    st.divider()
-
-    if st.button("Logout", use_container_width=True):
-        logout()
-
-    st.caption("Created by Preetam Pawar")
-
-# --------------------------------------------------
-# 11. HOME DASHBOARD
-# --------------------------------------------------
 
 # --------------------------------------------------
 # LOAD STUDENT PROFILE
@@ -693,24 +618,82 @@ else:
 profile = None
 
 if st.session_state.user_id and not st.session_state.is_guest:
-
     try:
         profile = get_or_create_profile(
             st.session_state.user_id
         )
-
     except Exception as e:
         st.error("Could not load your student profile.")
         st.code(str(e))
         st.stop()
 
+
+# --------------------------------------------------
+# SIDEBAR
+# --------------------------------------------------
+
+with st.sidebar:
+
+    st.title("⚔️ STUDY ARC")
+
+    if st.session_state.user_id or st.session_state.is_guest:
+
+        st.divider()
+
+        if st.session_state.is_guest:
+            st.write("Welcome, Guest! Start your journey.")
+            st.caption("Account type: Guest")
+
+        else:
+            st.caption(f"Logged in: {st.session_state.user_email}")
+            st.write(
+                f"Welcome back, {profile.get('display_name', 'Student')}!"
+            )
+
+            st.caption("YOUR STUDENT ID")
+            st.code(profile.get("student_id", "Not generated"))
+
+        navigation = [
+            "Home",
+            "My Profile",
+            "Timetable Studio",
+            "Focus Domain",
+            "Study Academy",
+            "JEE / NEET Zone",
+            "Physical Training",
+            "Sensei Corner",
+            "Progress & XP"
+        ]
+
+        st.divider()
+
+        for item in navigation:
+            if st.button(item, use_container_width=True):
+                st.session_state.page = item
+                st.rerun()
+
+        st.divider()
+
+        if st.button("🚪 Logout", use_container_width=True):
+            logout()
+
+    st.caption("Created by Preetam Pawar")
+
+
+# --------------------------------------------------
+# 11. HOME DASHBOARD
+# --------------------------------------------------
+
 if st.session_state.page == "Home":
 
     st.title("Your Training Ground")
 
-    st.write(
-        f"Welcome back, {profile.get('display_name', 'Student')}!"
-    )
+    if st.session_state.is_guest:
+        st.write("Welcome, Guest! Start your journey.")
+    else:
+        st.write(
+            f"Welcome back, {profile.get('display_name', 'Student')}!"
+        )
 
     st.markdown("### Choose Your Mission")
 
@@ -752,6 +735,7 @@ if st.session_state.page == "Home":
                     st.session_state.page = label
                     st.rerun()
 
+
 # --------------------------------------------------
 # 12. MY PROFILE
 # --------------------------------------------------
@@ -760,22 +744,37 @@ elif st.session_state.page == "My Profile":
 
     st.title("My Student Profile")
 
-    st.markdown(
-        f"<div class='student-id'>{profile['student_id']}</div>",
-        unsafe_allow_html=True
-    )
+    if st.session_state.is_guest:
 
-    st.write("")
+        st.info("You are currently using Guest Mode.")
 
-    st.write("**Name:**", profile.get("display_name"))
-    st.write("**Class:**", profile.get("class_level"))
-    st.write("**Exam target:**", profile.get("exam"))
-    st.write("**Email:**", st.session_state.user_email)
+        st.write("**Account type:** Guest")
+        st.write("**Student ID:** Not available")
+        st.write("**Email:** Not registered")
 
-    st.info(
-        "Your Student ID is unique. Use your registered email "
-        "and password to sign in on another device."
-    )
+        st.warning(
+            "Create an account to get your personal Student ID."
+        )
+
+    else:
+
+        st.markdown(
+            f"<div class='student-id'>{profile['student_id']}</div>",
+            unsafe_allow_html=True
+        )
+
+        st.write("")
+
+        st.write("**Name:**", profile.get("display_name"))
+        st.write("**Class:**", profile.get("class_level"))
+        st.write("**Exam target:**", profile.get("exam"))
+        st.write("**Email:**", st.session_state.user_email)
+
+        st.info(
+            "Your Student ID is unique. Use your registered email "
+            "and password to sign in on another device."
+        )
+
 
 # --------------------------------------------------
 # 13. TIMETABLE STUDIO

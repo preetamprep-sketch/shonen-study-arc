@@ -492,6 +492,45 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
     color: #F4F7FB !important;
 }
 
+/* Workout notices: custom HTML cards, independent of Streamlit's alert theme.
+   Explicit text-fill and opacity prevent washed-out/blank text across browser versions. */
+.arc-notice {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 17px 20px !important;
+    margin: 8px 0 14px !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(148, 163, 184, .38) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .16) !important;
+    opacity: 1 !important;
+}
+.arc-notice-blue { background: #14283D !important; border-left: 5px solid #67D5E8 !important; }
+.arc-notice-green { background: #142F2B !important; border-left: 5px solid #65D6A6 !important; }
+.arc-notice-amber { background: #352B17 !important; border-left: 5px solid #F6C453 !important; }
+.arc-notice .arc-notice-title,
+.arc-notice .arc-notice-copy,
+.arc-notice div {
+    color: #F4F7FB !important;
+    -webkit-text-fill-color: #F4F7FB !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+}
+.arc-notice .arc-notice-title {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    font-weight: 800 !important;
+    margin: 0 0 5px !important;
+}
+.arc-notice .arc-notice-copy {
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    white-space: normal !important;
+}
+
 /* Student ID panel */
 .student-id {
     background: linear-gradient(120deg, #14253A, #172235);
@@ -2293,19 +2332,28 @@ elif st.session_state.page == "Physical Training":
                     st.caption("Rest briefly whenever needed. Prioritise comfortable, controlled movement.")
 
         st.markdown("### 3. Cool-down")
-        st.info(
-            f"{cooldown} minutes: walk slowly, relax your shoulders, "
-            "and do gentle stretches while breathing normally."
+        st.markdown(
+            f"""<div class="arc-notice arc-notice-blue">
+            <div class="arc-notice-title">Cool-down · {cooldown} minutes</div>
+            <div class="arc-notice-copy">Walk slowly, relax your shoulders, and do gentle stretches while breathing normally.</div>
+            </div>""",
+            unsafe_allow_html=True,
         )
 
         st.markdown("### Workout reminders")
-        st.success(
-            "Focus on learning the movements with good control, not speed or competition."
+        st.markdown(
+            """<div class="arc-notice arc-notice-green">
+            <div class="arc-notice-title">Movement reminder</div>
+            <div class="arc-notice-copy">Focus on learning the movements with good control, not speed or competition.</div>
+            </div>""",
+            unsafe_allow_html=True,
         )
-        st.warning(
-            "Stop if you feel pain, dizziness, or unwell. Drink water, use a clear space, "
-            "and ask a PE teacher, coach, or trusted adult for help with unfamiliar movements. "
-            "For strength training with equipment, get guidance from a qualified adult."
+        st.markdown(
+            """<div class="arc-notice arc-notice-amber">
+            <div class="arc-notice-title">Train safely</div>
+            <div class="arc-notice-copy">Stop if you feel pain, dizziness, or unwell. Drink water, use a clear space, and ask a PE teacher, coach, or trusted adult for help with unfamiliar movements. For strength training with equipment, get guidance from a qualified adult.</div>
+            </div>""",
+            unsafe_allow_html=True,
         )
 
         st.divider()

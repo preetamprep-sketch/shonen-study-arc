@@ -720,7 +720,7 @@ try:
 
     supabase = create_client(supabase_url, supabase_key)
 
-    @st.cache_resource(experimental_allow_widgets=True)
+    @st.cache_resource
     def get_local_storage():
         # Keep one component instance across Streamlit reruns so its browser
         # storage state is not reinitialized on every script execution.

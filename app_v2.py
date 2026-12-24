@@ -23,7 +23,7 @@ st.set_page_config(
 )
 
 
-# ---------- PREMIUM SHONEN STUDY ARC INTRO ----------
+# ---------- CINEMATIC SHONEN STUDY ARC INTRO ----------
 
 if "intro_done" not in st.session_state:
     st.session_state.intro_done = False
@@ -32,107 +32,223 @@ if not st.session_state.intro_done:
 
     splash_html = """
     <style>
+    /* Full-screen cinematic intro */
     .arc-splash {
-        min-height: 82vh;
-        background: radial-gradient(ellipse at center, #28200F, #111017 50%, #07080D);
-        border: 1px solid rgba(245,158,11,0.3);
-        border-radius: 24px;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 88vh;
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid rgba(246, 196, 83, .38);
+        border-radius: 28px;
+        padding: 54px 22px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        padding: 35px 20px;
-        box-shadow: 0 0 45px rgba(245,158,11,0.1);
+        background:
+            radial-gradient(ellipse at 50% 42%, rgba(25, 65, 91, .56), transparent 42%),
+            radial-gradient(ellipse at 18% 15%, rgba(20, 120, 145, .18), transparent 35%),
+            radial-gradient(ellipse at 85% 80%, rgba(176, 116, 29, .18), transparent 38%),
+            linear-gradient(145deg, #050914 0%, #0B1424 48%, #070A13 100%);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, .48),
+                    inset 0 0 70px rgba(103, 213, 232, .045);
+        animation: arcIntroFade 1.3s ease both, arcIntroGlow 8s ease-in-out infinite alternate;
+    }
+    .arc-splash::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: min(72vw, 650px);
+        aspect-ratio: 1;
+        border: 1px solid rgba(103, 213, 232, .18);
+        border-radius: 50%;
+        box-shadow: 0 0 0 24px rgba(103,213,232,.025),
+                    0 0 0 58px rgba(246,196,83,.025),
+                    0 0 65px rgba(103,213,232,.10);
+        animation: arcOrbit 28s linear infinite;
+    }
+    .arc-splash::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        opacity: .25;
+        background-image:
+            radial-gradient(2px 2px at 12% 22%, #D9F6FF 50%, transparent 60%),
+            radial-gradient(2px 2px at 82% 17%, #F6D78A 50%, transparent 60%),
+            radial-gradient(1.5px 1.5px at 75% 72%, #D9F6FF 50%, transparent 60%),
+            radial-gradient(2px 2px at 22% 78%, #F6D78A 50%, transparent 60%),
+            radial-gradient(1px 1px at 54% 12%, #FFFFFF 50%, transparent 60%);
+        background-size: 310px 260px;
+        animation: arcStars 18s linear infinite alternate;
+        pointer-events: none;
+    }
+    .arc-emblem {
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 24px;
+        border: 1px solid rgba(246,196,83,.7);
+        border-radius: 22px;
+        color: #F8D477;
+        font-family: Georgia, serif;
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(145deg, rgba(246,196,83,.16), rgba(103,213,232,.08));
+        box-shadow: 0 0 34px rgba(246,196,83,.16), inset 0 0 18px rgba(255,255,255,.04);
+        animation: arcEmblemIn 1.2s .15s both, arcFloat 5s 1.5s ease-in-out infinite;
     }
     .arc-eyebrow {
-        color: #FBBF24;
-        font-size: 12px;
+        color: #8DE4F0 !important;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
         letter-spacing: 5px;
-        font-weight: bold;
-        margin-bottom: 25px;
+        margin: 0 0 18px;
+        text-transform: uppercase;
+        animation: arcRise .9s .25s both;
     }
     .arc-title {
-        color: #FFFFFF;
-        font-family: Georgia, serif;
-        font-size: clamp(42px, 8vw, 76px);
+        color: #FFFFFF !important;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(48px, 9vw, 88px);
         font-weight: 900;
-        letter-spacing: 8px;
+        letter-spacing: clamp(5px, 1.2vw, 12px);
+        line-height: 1.05;
         margin: 0;
+        text-shadow: 0 0 24px rgba(255,255,255,.14), 0 0 55px rgba(103,213,232,.17);
+        animation: arcRise 1s .4s both;
     }
     .arc-subtitle {
-        color: #F59E0B;
-        font-family: Georgia, serif;
-        font-size: clamp(30px, 6vw, 55px);
-        font-weight: bold;
-        letter-spacing: 4px;
-        margin: 0 0 25px 0;
+        color: #F6C453 !important;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(27px, 5vw, 49px);
+        font-weight: 800;
+        letter-spacing: clamp(3px, .8vw, 8px);
+        line-height: 1.15;
+        margin: 5px 0 22px;
+        text-shadow: 0 0 25px rgba(246,196,83,.2);
+        animation: arcRise 1s .55s both;
     }
     .arc-line {
-        width: 130px;
+        width: 150px;
         height: 2px;
-        background: #F59E0B;
-        margin: 12px auto 25px;
+        margin: 4px 0 24px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, transparent, #67D5E8, #F6C453, transparent);
+        box-shadow: 0 0 18px rgba(103,213,232,.5);
+        animation: arcLineGrow 1.3s .75s both;
     }
     .arc-quote {
-        color: white;
-        font-family: Georgia, serif;
-        font-size: 20px;
-        letter-spacing: 2px;
+        color: #F5F7FB !important;
+        font-size: clamp(17px, 2.6vw, 23px);
+        font-weight: 800;
+        letter-spacing: 3px;
+        margin: 0 0 12px;
+        animation: arcRise 1s .75s both;
     }
     .arc-tagline {
-        color: #A1A1AA;
-        font-size: 12px;
+        color: #C3D0DF !important;
+        font-size: 11px;
         letter-spacing: 3px;
+        font-weight: 600;
+        animation: arcRise 1s .9s both;
+    }
+    .arc-creator-wrap {
+        margin-top: 52px;
+        padding: 17px 30px 16px;
+        border: 1px solid rgba(246,196,83,.28);
+        border-radius: 16px;
+        background: rgba(8, 15, 28, .58);
+        box-shadow: 0 12px 36px rgba(0,0,0,.2);
+        backdrop-filter: blur(8px);
+        animation: arcRise 1s 1.05s both;
     }
     .arc-creator-label {
-        color: #A1A1AA;
-        font-size: 10px;
+        color: #AFC0D2 !important;
+        font-size: 9px;
+        font-weight: 700;
         letter-spacing: 4px;
-        margin-top: 50px;
+        margin: 0 0 8px;
     }
     .arc-creator-name {
-        color: #FBBF24;
-        font-family: Georgia, serif;
-        font-size: 25px;
-        font-weight: bold;
-        letter-spacing: 4px;
-        margin-top: 10px;
+        color: #F8D477 !important;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(20px, 3vw, 27px);
+        font-weight: 800;
+        letter-spacing: 3px;
+        margin: 0;
+        text-shadow: 0 0 20px rgba(246,196,83,.2);
     }
     .arc-version {
-        color: #71717A;
+        color: #9EADBF !important;
         font-size: 10px;
-        letter-spacing: 2px;
-        margin-top: 20px;
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        margin-top: 24px;
+        animation: arcRise 1s 1.2s both;
+    }
+    @keyframes arcIntroFade {
+        from { opacity: 0; transform: scale(.985); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes arcIntroGlow {
+        from { box-shadow: 0 24px 70px rgba(0,0,0,.42), inset 0 0 50px rgba(103,213,232,.025); }
+        to { box-shadow: 0 24px 85px rgba(0,0,0,.5), inset 0 0 80px rgba(246,196,83,.055); }
+    }
+    @keyframes arcOrbit { to { transform: rotate(360deg); } }
+    @keyframes arcStars { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+    @keyframes arcEmblemIn {
+        from { opacity: 0; transform: translateY(18px) scale(.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes arcFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes arcRise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes arcLineGrow { from { opacity: 0; transform: scaleX(.1); } to { opacity: 1; transform: scaleX(1); } }
+    @media (max-width: 600px) {
+        .arc-splash { min-height: 82vh; padding: 38px 15px; border-radius: 20px; }
+        .arc-eyebrow { letter-spacing: 2.5px; }
+        .arc-tagline { letter-spacing: 1.5px; }
+        .arc-creator-wrap { margin-top: 38px; padding: 15px 20px; }
+        .arc-version { line-height: 1.8; letter-spacing: 1.3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .arc-splash, .arc-splash::before, .arc-splash::after,
+        .arc-emblem, .arc-eyebrow, .arc-title, .arc-subtitle,
+        .arc-line, .arc-quote, .arc-tagline, .arc-creator-wrap, .arc-version {
+            animation: none !important;
+        }
     }
     </style>
 
     <div class="arc-splash">
-        <div class="arc-eyebrow">
-            ✦ THE ULTIMATE STUDY EXPERIENCE ✦
-        </div>
+        <div class="arc-emblem">SA</div>
+        <div class="arc-eyebrow">✦ THE ULTIMATE STUDY EXPERIENCE ✦</div>
         <h1 class="arc-title">SHONEN</h1>
         <h2 class="arc-subtitle">STUDY ARC</h2>
         <div class="arc-line"></div>
         <div class="arc-quote">RISE ABOVE DISTRACTIONS</div>
-        <div class="arc-tagline">
-            FOCUS | DISCIPLINE | EXCELLENCE
+        <div class="arc-tagline">FOCUS&nbsp;&nbsp; • &nbsp;&nbsp;DISCIPLINE&nbsp;&nbsp; • &nbsp;&nbsp;EXCELLENCE</div>
+
+        <div class="arc-creator-wrap">
+            <div class="arc-creator-label">DESIGNED &amp; CREATED BY</div>
+            <div class="arc-creator-name">PREETAM PAWAR</div>
         </div>
-        <div class="arc-creator-label">
-            DESIGNED &amp; CREATED BY
-        </div>
-        <div class="arc-creator-name">
-            PREETAM PAWAR
-        </div>
-        <div class="arc-version">
-            YOUR JOURNEY. YOUR DISCIPLINE. YOUR LEGACY.
-        </div>
+
+        <div class="arc-version">YOUR JOURNEY. YOUR DISCIPLINE. YOUR LEGACY.</div>
     </div>
     """
 
     st.markdown(textwrap.dedent(splash_html), unsafe_allow_html=True)
 
-    time.sleep(5)
+    time.sleep(6)
     st.session_state.intro_done = True
     st.rerun()
 

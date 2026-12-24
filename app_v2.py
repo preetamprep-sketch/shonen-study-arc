@@ -7,7 +7,7 @@ import time
 import streamlit as st
 from supabase import create_client
 from fpdf import FPDF
-from datetime import date
+from datetime import date, time as dt_time, datetime
 import secrets
 import io
 

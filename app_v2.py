@@ -342,52 +342,6 @@ def logout():
     st.rerun()
 
 # --------------------------------------------------
-# 6. STUDENT PROFILE
-# --------------------------------------------------
-
-
-# --------------------------------------------------
-# MY PROFILE
-# --------------------------------------------------
-
-
-# --------------------------------------------------
-# 12. MY PROFILE
-# --------------------------------------------------
-
-elif st.session_state.page == "My Profile":
-
-    st.title("My Student Profile")
-
-    if st.session_state.is_guest:
-
-        st.info("You are using Guest Mode.")
-
-        st.write("**Account type:** Guest")
-        st.write("**Student ID:** Not available")
-        st.write("**Email:** Not registered")
-
-        st.warning(
-            "Create an account to get your personal Student ID."
-        )
-
-    else:
-
-        st.markdown(
-            f"<div class='student-id'>{profile['student_id']}</div>",
-            unsafe_allow_html=True
-        )
-
-        st.write("")
-        st.write("**Name:**", profile.get("display_name"))
-        st.write("**Class:**", profile.get("class_level"))
-        st.write("**Exam target:**", profile.get("exam"))
-        st.write("**Email:**", st.session_state.user_email)
-
-        st.info(
-            "Your Student ID is unique. Use your registered email "
-            "and password to sign in on another device."
-        )
 
 
 # --------------------------------------------------

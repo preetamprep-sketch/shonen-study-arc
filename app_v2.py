@@ -647,30 +647,25 @@ if not st.session_state.user_id and not st.session_state.is_guest:
 # PROFILE AUTHENTICATION DIAGNOSTIC
 # --------------------------------------------------
 
-try:
-    auth_result = supabase.auth.get_user()
 
-    if not auth_result or not auth_result.user:
-        raise Exception("Supabase session is not authenticated.")
+# --------------------------------------------------
+# LOAD STUDENT PROFILE
+# --------------------------------------------------
 
-    authenticated_user_id = auth_result.user.id
+profile = None
 
-    if authenticated_user_id != st.session_state.user_id:
-        raise Exception(
-            "Authenticated user ID does not match saved student ID."
+if st.session_state.user_id and not st.session_state.is_guest:
+
+    try:
+        profile = get_or_create_profile(
+            st.session_state.user_id
         )
 
-    profile = get_or_create_profile(authenticated_user_id)
+    except Exception as e:
+        st.error("Could not load your student profile.")
+        st.code(str(e))
+        st.stop()
 
-except Exception as e:
-    st.error("Could not load your student profile.")
-    st.write("Authentication diagnostic:")
-    st.code(str(e))
-
-    if st.button("Logout and try again"):
-        logout()
-
-    st.stop()
 # --------------------------------------------------
 # 10. SIDEBAR
 # --------------------------------------------------

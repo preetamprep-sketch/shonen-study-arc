@@ -241,12 +241,19 @@ div.stButton > button:hover {
 # 3. SESSION STATE
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# SESSION STATE DEFAULTS
+# --------------------------------------------------
+
 defaults = {
     "access_token": None,
     "refresh_token": None,
     "user_id": None,
     "user_email": None,
-    "page": "Home"
+    "page": "Home",
+    "is_guest": False,
+    "auth_choice": None
 }
 
 for key, value in defaults.items():

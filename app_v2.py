@@ -730,20 +730,7 @@ except Exception as e:
 
 LOGIN_STORAGE_KEY = "shonen_study_arc_session"
 
-# Restore Supabase session after Streamlit reruns
-if st.session_state.access_token and st.session_state.refresh_token:
-    try:
-        supabase.auth.set_session(
-            st.session_state.access_token,
-            st.session_state.refresh_token
-        )
-
-    except Exception:
-        st.session_state.access_token = None
-        st.session_state.refresh_token = None
-        st.session_state.user_id = None
-        st.session_state.user_email = None
-
+# Active browser sessions are restored below after auth helpers are defined.\n
 # --------------------------------------------------
 
 # 5. AUTHENTICATION HELPERS
@@ -755,39 +742,122 @@ if st.session_state.access_token and st.session_state.refresh_token:
 # --------------------------------------------------
 
 def save_session(response):
-
+    """Keep the active Supabase session and remember it on this browser."""
     if response.user is None or response.session is None:
         return False
 
     st.session_state.user_id = response.user.id
     st.session_state.user_email = response.user.email
-
     st.session_state.access_token = response.session.access_token
     st.session_state.refresh_token = response.session.refresh_token
-
     st.session_state.is_guest = False
     st.session_state.auth_choice = None
+
+    # Store only the rotating refresh token, never the user's password.
+    # Supabase validates and rotates this token when the app is reopened.
+    try:
+        localS.setItem(
+            LOGIN_STORAGE_KEY,
+            json.dumps({"refresh_token": response.session.refresh_token})
+        )
+    except Exception:
+        # The current login still works if browser storage is unavailable.
+        pass
 
     return True
 
 
-def logout():
+def clear_saved_login():
+    """Remove the remembered login from this browser."""
+    try:
+        localS.deleteItem(LOGIN_STORAGE_KEY)
+    except Exception:
+        pass
 
+
+def restore_saved_login():
+    """Restore the active Supabase session or a remembered browser session."""
+    # Streamlit reruns the script frequently; reattach the in-memory session
+    # to this newly-created Supabase client before database queries run.
+    if (
+        st.session_state.user_id
+        and st.session_state.access_token
+        and st.session_state.refresh_token
+    ):
+        try:
+            supabase.auth.set_session(
+                st.session_state.access_token,
+                st.session_state.refresh_token
+            )
+            return
+        except Exception:
+            st.session_state.access_token = None
+            st.session_state.refresh_token = None
+            st.session_state.user_id = None
+            st.session_state.user_email = None
+
+    if st.session_state.is_guest:
+        return
+
+    try:
+        # The component stores its returned value in this session-state key.
+        saved_value = localS.getItem(
+            LOGIN_STORAGE_KEY,
+            key="shonen_restore_saved_login"
+        )
+        if saved_value is None:
+            saved_value = st.session_state.get("shonen_restore_saved_login")
+
+        if not saved_value:
+            return
+
+        if isinstance(saved_value, str):
+            saved_value = json.loads(saved_value)
+
+        refresh_token = (
+            saved_value.get("refresh_token")
+            if isinstance(saved_value, dict)
+            else None
+        )
+        if not refresh_token:
+            clear_saved_login()
+            return
+
+        # Refreshing verifies the token and obtains a fresh access token.
+        response = supabase.auth.refresh_session(refresh_token)
+        if not save_session(response):
+            clear_saved_login()
+
+    except Exception:
+        # Expired, revoked, malformed, or unavailable sessions return to login.
+        clear_saved_login()
+        st.session_state.access_token = None
+        st.session_state.refresh_token = None
+        st.session_state.user_id = None
+        st.session_state.user_email = None
+
+
+def logout():
     try:
         supabase.auth.sign_out()
     except Exception:
         pass
 
+    clear_saved_login()
+
     st.session_state.access_token = None
     st.session_state.refresh_token = None
     st.session_state.user_id = None
     st.session_state.user_email = None
-
     st.session_state.is_guest = False
     st.session_state.auth_choice = None
     st.session_state.page = "Home"
 
     st.rerun()
+
+
+# Restore remembered login before deciding whether to show the login screen.
+restore_saved_login()
 
 # --------------------------------------------------
 

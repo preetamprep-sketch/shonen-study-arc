@@ -301,18 +301,30 @@ if st.session_state.access_token and st.session_state.refresh_token:
 # 5. AUTHENTICATION HELPERS
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# 5. AUTHENTICATION HELPERS
+# --------------------------------------------------
+
 def save_session(response):
+
     if response.user is None or response.session is None:
         return False
 
     st.session_state.user_id = response.user.id
     st.session_state.user_email = response.user.email
+
     st.session_state.access_token = response.session.access_token
     st.session_state.refresh_token = response.session.refresh_token
 
+    st.session_state.is_guest = False
+    st.session_state.auth_choice = None
+
     return True
 
+
 def logout():
+
     try:
         supabase.auth.sign_out()
     except Exception:
@@ -322,50 +334,57 @@ def logout():
     st.session_state.refresh_token = None
     st.session_state.user_id = None
     st.session_state.user_email = None
+
+    st.session_state.is_guest = False
+    st.session_state.auth_choice = None
     st.session_state.page = "Home"
 
     st.rerun()
+
 # --------------------------------------------------
 # 6. STUDENT PROFILE
 # --------------------------------------------------
 
-def get_or_create_profile(user_id):
-    result = (
-        supabase.table("profiles")
-        .select("*")
-        .eq("id", user_id)
-        .limit(1)
-        .execute()
-    )
 
-    if result.data:
-        return result.data[0]
+# --------------------------------------------------
+# MY PROFILE
+# --------------------------------------------------
 
-    # Recovery if the registration trigger did not create a profile
-    student_id = "SAR-" + secrets.token_hex(5).upper()
+elif st.session_state.page == "My Profile":
 
-    new_profile = {
-        "id": user_id,
-        "student_id": student_id,
-        "display_name": "Student",
-        "class_level": "Not set",
-        "exam": "Not set"
-    }
+    st.title("My Student Profile")
 
-    supabase.table("profiles").insert(new_profile).execute()
+    if st.session_state.is_guest:
 
-    result = (
-        supabase.table("profiles")
-        .select("*")
-        .eq("id", user_id)
-        .limit(1)
-        .execute()
-    )
+        st.info("You are currently using Guest Mode.")
 
-    if not result.data:
-        raise Exception("Profile could not be created.")
+        st.write("**Account type:** Guest")
+        st.write("**Student ID:** Not available")
+        st.write("**Email:** Not registered")
 
-    return result.data[0]
+        st.warning(
+            "Create a student account to get your personal "
+            "Student ID and profile."
+        )
+
+    else:
+
+        st.markdown(
+            f"<div class='student-id'>{profile['student_id']}</div>",
+            unsafe_allow_html=True
+        )
+
+        st.write("")
+        st.write("**Name:**", profile.get("display_name"))
+        st.write("**Class:**", profile.get("class_level"))
+        st.write("**Exam target:**", profile.get("exam"))
+        st.write("**Email:**", st.session_state.user_email)
+
+        st.info(
+            "Your Student ID is unique. Use your registered email "
+            "and password to sign in on another device."
+        )
+
 
 # --------------------------------------------------
 # 7. PDF GENERATOR
@@ -429,36 +448,96 @@ def create_pdf(title, content):
 # 8. LOGIN AND REGISTRATION
 # --------------------------------------------------
 
-if not st.session_state.user_id:
+
+# --------------------------------------------------
+# LOGIN PAGE - GUEST / CREATE ACCOUNT / SIGN IN
+# --------------------------------------------------
+
+if not st.session_state.user_id and not st.session_state.is_guest:
 
     st.markdown(
-        "<h1 style='text-align:center;'>⚔️ SHONEN STUDY ARC</h1>",
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        "<p style='text-align:center;'>FOCUS • DISCIPLINE • EXCELLENCE</p>",
+        """
+        <div style="text-align:center; padding:25px 0;">
+            <h1>⚔️ SHONEN STUDY ARC</h1>
+            <p style="letter-spacing:3px;">
+                FOCUS • DISCIPLINE • EXCELLENCE
+            </p>
+            <h2>BEGIN YOUR JOURNEY</h2>
+            <p>Choose how you want to continue.</p>
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
     st.divider()
 
-    login_tab, register_tab = st.tabs(
-        ["Student Login", "New Registration"]
-    )
+    col1, col2, col3 = st.columns(3)
 
-    with login_tab:
+    with col1:
+        with st.container(border=True):
+            st.markdown("## 👤")
+            st.subheader("Guest Account")
+            st.write("Explore the app without registration.")
+
+            if st.button("Continue as Guest",
+                         key="guest_button",
+                         use_container_width=True):
+
+                st.session_state.is_guest = True
+                st.session_state.page = "Home"
+                st.rerun()
+
+    with col2:
+        with st.container(border=True):
+            st.markdown("## ✨")
+            st.subheader("Create Account")
+            st.write("Register as a new student.")
+
+            if st.button("Create Account",
+                         key="create_button",
+                         use_container_width=True):
+
+                st.session_state.auth_choice = "register"
+                st.rerun()
+
+    with col3:
+        with st.container(border=True):
+            st.markdown("## 🔐")
+            st.subheader("Sign In")
+            st.write("Access your existing account.")
+
+            if st.button("Sign In / Log In",
+                         key="signin_button",
+                         use_container_width=True):
+
+                st.session_state.auth_choice = "login"
+                st.rerun()
+
+    # --------------------------------------------------
+    # SIGN IN FORM
+    # --------------------------------------------------
+
+    if st.session_state.auth_choice == "login":
+
+        st.divider()
         st.subheader("Welcome Back")
 
         with st.form("login_form"):
+
             email = st.text_input("Email address")
+
             password = st.text_input(
-                "Password", type="password"
+                "Password",
+                type="password"
             )
+
             login_button = st.form_submit_button(
-                "Login", use_container_width=True
+                "Login",
+                use_container_width=True
             )
 
         if login_button:
+
             try:
                 response = supabase.auth.sign_in_with_password({
                     "email": email.strip(),
@@ -475,10 +554,17 @@ if not st.session_state.user_id:
                 st.error("Login failed.")
                 st.code(str(e))
 
-    with register_tab:
+    # --------------------------------------------------
+    # REGISTRATION FORM
+    # --------------------------------------------------
+
+    elif st.session_state.auth_choice == "register":
+
+        st.divider()
         st.subheader("Create Your Student Account")
 
         with st.form("registration_form"):
+
             name = st.text_input("Your full name")
 
             class_level = st.selectbox(
@@ -499,15 +585,20 @@ if not st.session_state.user_id:
             )
 
             register_button = st.form_submit_button(
-                "Create Account", use_container_width=True
+                "Create Account",
+                use_container_width=True
             )
 
         if register_button:
+
             if not name.strip() or not email.strip():
                 st.warning("Please enter your name and email.")
+
             elif len(password) < 8:
                 st.warning("Password must contain at least 8 characters.")
+
             else:
+
                 try:
                     response = supabase.auth.sign_up({
                         "email": email.strip(),
@@ -524,6 +615,7 @@ if not st.session_state.user_id:
                     if save_session(response):
                         st.success("Account created successfully!")
                         st.rerun()
+
                     else:
                         st.success(
                             "Registration successful! Please check your "
@@ -533,6 +625,16 @@ if not st.session_state.user_id:
                 except Exception as e:
                     st.error("Registration failed.")
                     st.code(str(e))
+
+    # --------------------------------------------------
+    # BACK TO OPTIONS
+    # --------------------------------------------------
+
+    if st.session_state.auth_choice is not None:
+
+        if st.button("← Back to Options"):
+            st.session_state.auth_choice = None
+            st.rerun()
 
     st.stop()
 

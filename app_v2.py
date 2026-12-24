@@ -338,6 +338,17 @@ html, body, [class*="css"], .stApp,
 [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
     color: var(--arc-text);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+}
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3,
+[data-testid="stMarkdownContainer"] h4,
+[data-testid="stMarkdownContainer"] strong,
+[data-testid="stMarkdownContainer"] code {
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 h1, h2, h3, h4, h5, h6 {
     color: #F8D477 !important;
@@ -446,9 +457,116 @@ div.stButton > button:hover, div.stFormSubmitButton > button:hover,
     color: #EDF4FC !important;
 }
 
-/* Metrics, dividers, alerts and expanders */
-[data-testid="stMetricValue"] { color: #F8D477 !important; }
-[data-testid="stMetricLabel"] { color: #D6E0EC !important; }
+/* Metrics and custom Progress & XP panels */
+[data-testid="stMetric"] {
+    background: #111B2B !important;
+    border: 1px solid rgba(148, 163, 184, .22) !important;
+    border-radius: 16px !important;
+}
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] > div {
+    color: #F8D477 !important;
+    -webkit-text-fill-color: #F8D477 !important;
+}
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] * {
+    color: #D6E0EC !important;
+    -webkit-text-fill-color: #D6E0EC !important;
+}
+.arc-progress-kicker {
+    color: #80DCEB !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 3px !important;
+    margin: -8px 0 22px !important;
+}
+.arc-xp-hero {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 30px 24px 24px; margin: 8px 0 22px;
+    border: 1px solid rgba(246,196,83,.42); border-radius: 22px;
+    background: radial-gradient(circle at 50% 0%, rgba(246,196,83,.17), transparent 52%),
+                linear-gradient(135deg, #17243A, #0D1626 72%);
+    box-shadow: 0 18px 55px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06);
+}
+.arc-xp-orb {
+    width: 54px; height: 54px; display: grid; place-items: center;
+    margin: 0 auto 12px; border-radius: 50%; font-size: 25px;
+    color: #17120A !important; background: linear-gradient(145deg,#FFF0A8,#E6A928);
+    box-shadow: 0 0 28px rgba(246,196,83,.32);
+}
+.arc-xp-eyebrow, .arc-xp-next {
+    color: #B8C6D8 !important; font-size: 11px !important;
+    font-weight: 800 !important; letter-spacing: 2.5px !important;
+}
+.arc-xp-rank {
+    color: #FFE08A !important; font-size: 29px !important;
+    font-weight: 900 !important; letter-spacing: 2px !important;
+    margin: 5px 0;
+}
+.arc-xp-total {
+    color: #FFFFFF !important; font-size: clamp(38px, 6vw, 58px) !important;
+    line-height: 1.05 !important; font-weight: 900 !important;
+    text-shadow: 0 0 28px rgba(246,196,83,.18);
+}
+.arc-xp-total span { color: #F6C453 !important; font-size: 20px !important; }
+.arc-xp-subtitle {
+    color: #AEBBD0 !important; font-size: 10px !important;
+    letter-spacing: 2px !important; margin: 10px 0 20px;
+}
+.arc-xp-track {
+    height: 11px; max-width: 680px; margin: 0 auto 10px;
+    border-radius: 20px; overflow: hidden; background: #26364D;
+    border: 1px solid rgba(255,255,255,.08);
+}
+.arc-xp-track span {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg,#36C5D9,#F6C453);
+    box-shadow: 0 0 18px rgba(103,213,232,.38);
+    transition: width .7s ease;
+}
+.arc-stat-card {
+    min-height: 156px; padding: 20px 18px; margin-bottom: 16px;
+    border: 1px solid rgba(148,163,184,.2); border-radius: 18px;
+    background: linear-gradient(145deg,rgba(25,39,60,.98),rgba(13,22,37,.98));
+    box-shadow: 0 12px 32px rgba(0,0,0,.2);
+}
+.arc-stat-icon { font-size: 23px; margin-bottom: 9px; }
+.arc-stat-label { color:#B8C6D8 !important; font-size:10px !important; font-weight:800 !important; letter-spacing:2px !important; }
+.arc-stat-value { color:#FFFFFF !important; font-size:34px !important; font-weight:900 !important; line-height:1.25 !important; margin:5px 0; }
+.arc-stat-note { color:#9EADC2 !important; font-size:10px !important; letter-spacing:1.4px !important; }
+.arc-stat-card.cyan { border-top:3px solid #67D5E8; }
+.arc-stat-card.gold { border-top:3px solid #F6C453; }
+.arc-stat-card.violet { border-top:3px solid #A78BFA; }
+.arc-stat-card.cyan .arc-stat-icon { color:#67D5E8 !important; }
+.arc-stat-card.gold .arc-stat-icon { color:#F6C453 !important; }
+.arc-stat-card.violet .arc-stat-icon { color:#A78BFA !important; }
+.arc-chart-heading {
+    color:#F8D477 !important; font-size:17px !important;
+    font-weight:900 !important; letter-spacing:1.4px !important;
+    margin:22px 0 8px;
+}
+.arc-chart-heading span { color:#67D5E8 !important; margin-right:8px; }
+.arc-progress-empty {
+    text-align:center; padding:36px 24px; margin:10px 0 22px;
+    border:1px dashed rgba(103,213,232,.38); border-radius:18px;
+    background:linear-gradient(135deg,rgba(20,40,61,.88),rgba(13,22,37,.92));
+}
+.arc-progress-empty-small { padding:24px 18px; }
+.arc-progress-empty-icon { color:#F6C453 !important; font-size:32px; margin-bottom:8px; }
+.arc-progress-empty-title { color:#F8D477 !important; font-size:19px !important; font-weight:850 !important; }
+.arc-progress-empty-copy { color:#C6D2E0 !important; font-size:14px !important; line-height:1.65 !important; max-width:650px; margin:8px auto 0; }
+.arc-summary-strip {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+    padding:16px; border:1px solid rgba(148,163,184,.2); border-radius:16px;
+    background:#111B2B;
+}
+.arc-summary-strip div { display:flex; flex-direction:column; gap:6px; }
+.arc-summary-strip span { color:#8FA2BA !important; font-size:10px !important; font-weight:800 !important; letter-spacing:1.5px !important; }
+.arc-summary-strip strong { color:#EAF1FA !important; font-size:13px !important; }
+@media (max-width: 700px) {
+    .arc-summary-strip { grid-template-columns:1fr; }
+    .arc-xp-hero { padding:24px 16px 20px; }
+}
 hr { border-color: rgba(148, 163, 184, .22) !important; }
 /* Alerts: use dark panels so the app-wide light typography remains readable. */
 [data-testid="stAlert"] {
@@ -2420,11 +2538,24 @@ elif st.session_state.page == "Sensei Corner":
 elif st.session_state.page == "Progress & XP":
 
     st.title("🏆 Progress & XP")
+    st.markdown(
+        "<p class='arc-progress-kicker'>YOUR TRAINING RECORD · EVERY SESSION COUNTS</p>",
+        unsafe_allow_html=True
+    )
 
     if st.session_state.is_guest:
-        st.info(
-            "Progress tracking is available after you create a student account. "
-            "Guest sessions are not linked to a permanent profile."
+        st.markdown(
+            """
+            <div class="arc-progress-empty">
+                <div class="arc-progress-empty-icon">✦</div>
+                <div class="arc-progress-empty-title">Your journey starts here</div>
+                <div class="arc-progress-empty-copy">
+                    Sign in or create a student account to save your study sessions,
+                    build your XP, and see your progress over time.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
         )
     else:
         try:
@@ -2434,29 +2565,130 @@ elif st.session_state.page == "Progress & XP":
                 .eq("user_id", st.session_state.user_id)
                 .execute()
             )
-
             records = result.data or []
+            records = sorted(records, key=lambda row: str(row.get("created_at") or ""))
 
-            total_minutes = sum(
-                row.get("focus_minutes", 0) for row in records
+            total_minutes = sum(int(row.get("focus_minutes") or 0) for row in records)
+            total_tasks = sum(int(row.get("tasks_completed") or 0) for row in records)
+            total_xp = total_minutes + total_tasks * 10
+            session_count = len(records)
+
+            # One level is a 500 XP milestone. The bar shows progress within that level.
+            xp_per_level = 500
+            current_level = (total_xp // xp_per_level) + 1
+            xp_in_level = total_xp % xp_per_level
+            level_progress = xp_in_level / xp_per_level
+            xp_to_next = xp_per_level - xp_in_level
+
+            st.markdown(
+                f"""
+                <div class="arc-xp-hero">
+                    <div class="arc-xp-orb">✦</div>
+                    <div class="arc-xp-eyebrow">CURRENT RANK</div>
+                    <div class="arc-xp-rank">LEVEL {current_level}</div>
+                    <div class="arc-xp-total">{total_xp:,} <span>XP</span></div>
+                    <div class="arc-xp-subtitle">THE JOURNEY IS BUILT ONE SESSION AT A TIME</div>
+                    <div class="arc-xp-track"><span style="width:{level_progress * 100:.1f}%"></span></div>
+                    <div class="arc-xp-next">{xp_in_level:,} / {xp_per_level:,} XP · {xp_to_next:,} XP TO NEXT LEVEL</div>
+                </div>
+                """,
+                unsafe_allow_html=True
             )
 
-            total_tasks = sum(
-                row.get("tasks_completed", 0) for row in records
+            c1, c2, c3 = st.columns(3)
+            metric_cards = [
+                (c1, "◷", "FOCUS TIME", f"{total_minutes:,}", "MINUTES INVESTED", "cyan"),
+                (c2, "✧", "MISSIONS", f"{total_tasks:,}", "TASKS COMPLETED", "gold"),
+                (c3, "⚡", "STUDY SESSIONS", f"{session_count:,}", "SESSIONS LOGGED", "violet"),
+            ]
+            for col, icon, label, value, note, accent in metric_cards:
+                with col:
+                    st.markdown(
+                        f"""
+                        <div class="arc-stat-card {accent}">
+                            <div class="arc-stat-icon">{icon}</div>
+                            <div class="arc-stat-label">{label}</div>
+                            <div class="arc-stat-value">{value}</div>
+                            <div class="arc-stat-note">{note}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
+            st.markdown(
+                "<div class='arc-chart-heading'><span>◈</span> PROGRESS TIMELINE</div>",
+                unsafe_allow_html=True
             )
+            st.caption("Daily focus time and XP earned from your saved study sessions.")
 
-            col1, col2 = st.columns(2)
+            # Aggregate sessions by date so multiple sessions on one day form one chart point.
+            daily = {}
+            for index, row in enumerate(records, start=1):
+                raw_date = row.get("created_at")
+                try:
+                    if raw_date:
+                        day_label = datetime.fromisoformat(
+                            str(raw_date).replace("Z", "+00:00")
+                        ).strftime("%d %b %Y")
+                    else:
+                        day_label = f"Session {index}"
+                except (TypeError, ValueError):
+                    day_label = f"Session {index}"
 
-            col1.metric("Focus Minutes", total_minutes)
-            col2.metric("Tasks Completed", total_tasks)
+                minutes = int(row.get("focus_minutes") or 0)
+                tasks = int(row.get("tasks_completed") or 0)
+                daily.setdefault(day_label, {"Focus minutes": 0, "XP earned": 0})
+                daily[day_label]["Focus minutes"] += minutes
+                daily[day_label]["XP earned"] += minutes + tasks * 10
 
-            st.metric("Total XP", total_minutes + total_tasks * 10)
+            if daily:
+                chart_data = {
+                    "Day": list(daily.keys()),
+                    "Focus minutes": [item["Focus minutes"] for item in daily.values()],
+                    "XP earned": [item["XP earned"] for item in daily.values()],
+                }
+                st.line_chart(
+                    chart_data,
+                    x="Day",
+                    y=["Focus minutes", "XP earned"],
+                    height=340,
+                    use_container_width=True
+                )
+            else:
+                st.markdown(
+                    """
+                    <div class="arc-progress-empty arc-progress-empty-small">
+                        <div class="arc-progress-empty-title">No sessions recorded yet</div>
+                        <div class="arc-progress-empty-copy">
+                            Complete a session in Focus Domain and your timeline will appear here.
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+            st.markdown(
+                "<div class='arc-chart-heading'><span>✦</span> YOUR STUDY SUMMARY</div>",
+                unsafe_allow_html=True
+            )
+            st.markdown(
+                f"""
+                <div class="arc-summary-strip">
+                    <div><span>XP RULE</span><strong>1 focus minute = 1 XP</strong></div>
+                    <div><span>MISSION BONUS</span><strong>10 XP per completed task</strong></div>
+                    <div><span>NEXT MILESTONE</span><strong>{xp_to_next:,} XP to Level {current_level + 1}</strong></div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
         except Exception as e:
-            st.error("Could not load progress.")
+            st.error("Could not load your progress right now.")
+            st.caption("Check the study_progress table and its created_at timestamp column.")
             st.code(str(e))
 
 # --------------------------------------------------
+
 # 20. FOOTER
 # --------------------------------------------------
 

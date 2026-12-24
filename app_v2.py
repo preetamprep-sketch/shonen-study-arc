@@ -717,6 +717,24 @@ with st.sidebar:
 # 11. HOME DASHBOARD
 # --------------------------------------------------
 
+# --------------------------------------------------
+# LOAD STUDENT PROFILE
+# --------------------------------------------------
+
+profile = None
+
+if st.session_state.user_id and not st.session_state.is_guest:
+
+    try:
+        profile = get_or_create_profile(
+            st.session_state.user_id
+        )
+
+    except Exception as e:
+        st.error("Could not load your student profile.")
+        st.code(str(e))
+        st.stop()
+
 if st.session_state.page == "Home":
 
     st.title("Your Training Ground")

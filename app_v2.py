@@ -679,8 +679,12 @@ with st.sidebar:
         logout()
     st.title("⚔️ STUDY ARC")
 
+    if st.session_state.is_guest:
+    st.write("Welcome, Guest! Start your journey.")
+
+else:
     st.write(
-        f"Welcome, {profile.get('display_name', 'Student')}"
+        f"Welcome back, {profile.get('display_name', 'Student')}!"
     )
 
     st.caption("YOUR STUDENT ID")

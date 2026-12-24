@@ -251,9 +251,9 @@ if not st.session_state.intro_done:
 
     # Remove leading indentation from every line so Streamlit does not
     # interpret nested HTML elements as Markdown code blocks.
-    splash_html_clean = "\\n".join(
-        line.lstrip() for line in textwrap.dedent(splash_html).splitlines()
-    )
+    # Keep real newline characters and remove common indentation.
+    # Joining with "\\n" would print the characters \\n on the splash screen.
+    splash_html_clean = textwrap.dedent(splash_html).strip()
     st.markdown(splash_html_clean, unsafe_allow_html=True)
 
     time.sleep(6)

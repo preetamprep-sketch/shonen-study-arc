@@ -809,23 +809,23 @@ elif st.session_state.page == "Timetable Studio":
     with col1:
         wake_time = st.time_input(
             "When do you wake up?",
-            value=time(5, 30)
+            value=dt_time(5, 30)
         )
 
         school_start = st.time_input(
             "School starts at",
-            value=time(8, 0)
+            value=dt_time(8, 0)
         )
 
         school_end = st.time_input(
             "School ends at",
-            value=time(14, 30)
+            value=dt_time(14, 30)
         )
 
     with col2:
         sleep_time = st.time_input(
             "When do you sleep?",
-            value=time(22, 0)
+            value=dt_time(22, 0)
         )
 
         study_hours = st.number_input(

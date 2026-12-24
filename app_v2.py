@@ -720,7 +720,13 @@ try:
 
     supabase = create_client(supabase_url, supabase_key)
 
-    localS = LocalStorage()
+    @st.cache_resource(experimental_allow_widgets=True)
+    def get_local_storage():
+        # Keep one component instance across Streamlit reruns so its browser
+        # storage state is not reinitialized on every script execution.
+        return LocalStorage()
+
+    localS = get_local_storage()
 
 except Exception as e:
     st.error("Supabase connection failed.")
@@ -760,6 +766,9 @@ def save_session(response):
             LOGIN_STORAGE_KEY,
             json.dumps({"refresh_token": response.session.refresh_token})
         )
+        # The component writes asynchronously in the browser. Give it time
+        # to complete before the login handler triggers st.rerun().
+        time.sleep(1.2)
     except Exception:
         # The current login still works if browser storage is unavailable.
         pass
@@ -777,8 +786,7 @@ def clear_saved_login():
 
 def restore_saved_login():
     """Restore the active Supabase session or a remembered browser session."""
-    # Streamlit reruns the script frequently; reattach the in-memory session
-    # to this newly-created Supabase client before database queries run.
+    # Reattach the current Streamlit session to this run's Supabase client.
     if (
         st.session_state.user_id
         and st.session_state.access_token
@@ -800,13 +808,14 @@ def restore_saved_login():
         return
 
     try:
-        # The component stores its returned value in this session-state key.
+        # getItem returns the browser value and also writes it to this
+        # session-state key when the component has completed loading.
         saved_value = localS.getItem(
             LOGIN_STORAGE_KEY,
-            key="shonen_restore_saved_login"
+            key="shonen_saved_login_reader"
         )
         if saved_value is None:
-            saved_value = st.session_state.get("shonen_restore_saved_login")
+            saved_value = st.session_state.get("shonen_saved_login_reader")
 
         if not saved_value:
             return
@@ -823,14 +832,15 @@ def restore_saved_login():
             clear_saved_login()
             return
 
-        # Refreshing verifies the token and obtains a fresh access token.
         response = supabase.auth.refresh_session(refresh_token)
-        if not save_session(response):
-            clear_saved_login()
+        if save_session(response):
+            return
+
+        clear_saved_login()
 
     except Exception:
-        # Expired, revoked, malformed, or unavailable sessions return to login.
-        clear_saved_login()
+        # Do not silently erase a possibly valid browser token because the
+        # network may be temporarily unavailable. Clear only auth state.
         st.session_state.access_token = None
         st.session_state.refresh_token = None
         st.session_state.user_id = None

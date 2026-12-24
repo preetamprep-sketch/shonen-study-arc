@@ -350,95 +350,177 @@ def logout():
 
 def clean_pdf_text(value):
     """Convert text to characters supported by FPDF's built-in Arial font."""
-    text = str(value).replace("\\t", "    ")
+    text = str(value).replace("\t", "    ")
     return text.encode("latin-1", errors="replace").decode("latin-1")
 
 
-def pdf_write_wrapped(pdf, value, line_height=7, wrap_width=88):
-    """
-    Safely write long AI-generated lines.
-    Splitting long unbroken strings prevents FPDF's
-    'Not enough horizontal space to render a single character' error.
-    """
-    value = clean_pdf_text(value)
-
+def pdf_write_wrapped(pdf, value, line_height=6.5, font_style="", font_size=10.5,
+                      color=(35, 35, 35), indent=0):
+    """Write a paragraph inside the page margins and always reset the x position."""
+    value = clean_pdf_text(value).strip()
     if not value:
-        pdf.ln(3)
+        pdf.ln(2)
         return
 
-    wrapped_lines = textwrap.wrap(
-        value,
-        width=wrap_width,
-        break_long_words=True,
-        break_on_hyphens=True,
-        replace_whitespace=True,
-        drop_whitespace=True
+    pdf.set_font("Arial", font_style, font_size)
+    pdf.set_text_color(*color)
+    pdf.set_x(pdf.l_margin + indent)
+    available_width = pdf.w - pdf.r_margin - pdf.get_x()
+
+    # Break only exceptionally long unspaced tokens. Normal words stay intact.
+    safe_words = []
+    for word in value.split():
+        if pdf.get_string_width(word) <= available_width:
+            safe_words.append(word)
+            continue
+        piece = ""
+        for character in word:
+            if piece and pdf.get_string_width(piece + character) > available_width:
+                safe_words.append(piece)
+                piece = character
+            else:
+                piece += character
+        if piece:
+            safe_words.append(piece)
+    safe_text = " ".join(safe_words)
+
+    # Explicitly return to the left margin after every paragraph. WORD mode
+    # keeps ordinary words together and wraps them naturally at the margin.
+    pdf.multi_cell(
+        available_width,
+        line_height,
+        safe_text,
+        align="L",
+        new_x="LMARGIN",
+        new_y="NEXT",
+        wrapmode="WORD"
     )
-
-    if not wrapped_lines:
-        pdf.ln(3)
-        return
-
-    for wrapped_line in wrapped_lines:
-        # Use an explicit effective page width rather than width=0.
-        pdf.multi_cell(pdf.epw, line_height, wrapped_line)
 
 
 def create_pdf(title, content):
+    """Create a readable study PDF with Markdown-aware headings and lists."""
+    import re
+
     class StudyPDF(FPDF):
         def header(self):
-            self.set_font("Arial", "B", 10)
-            self.set_text_color(35, 55, 90)
-            self.cell(0, 8, "SHONEN STUDY ARC", align="L")
-            self.ln(12)
+            self.set_fill_color(14, 24, 43)
+            self.rect(0, 0, self.w, 18, "F")
+            self.set_xy(self.l_margin, 5)
+            self.set_font("Arial", "B", 9)
+            self.set_text_color(255, 255, 255)
+            self.cell(self.epw, 7, "SHONEN STUDY ARC", align="L")
+            self.set_y(24)
 
         def footer(self):
-            self.set_y(-15)
+            self.set_y(-16)
+            self.set_draw_color(225, 225, 225)
+            self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
+            self.set_y(-13)
             self.set_font("Arial", "I", 8)
-            self.set_text_color(120, 120, 120)
-            self.cell(
-                0, 10,
-                f"Created by Preetam Pawar | Page {self.page_no()}",
-                align="C"
-            )
+            self.set_text_color(115, 115, 115)
+            self.cell(self.epw, 8, f"Created by Preetam Pawar  |  Page {self.page_no()}", align="C")
 
-    pdf = StudyPDF()
-    pdf.set_margins(10, 12, 10)
-    pdf.set_auto_page_break(auto=True, margin=20)
+    pdf = StudyPDF(format="A4")
+    pdf.set_margins(16, 27, 16)
+    pdf.set_auto_page_break(auto=True, margin=22)
     pdf.add_page()
 
-    pdf.set_font("Arial", "B", 20)
-    pdf.set_text_color(30, 55, 95)
-    pdf_write_wrapped(pdf, title, line_height=12, wrap_width=48)
-    pdf.ln(5)
-
-    pdf.set_draw_color(220, 165, 60)
+    # Main title block
+    pdf_write_wrapped(
+        pdf, title, line_height=10, font_style="B", font_size=18,
+        color=(27, 48, 79)
+    )
+    pdf.ln(2)
+    pdf.set_draw_color(230, 166, 55)
+    pdf.set_line_width(0.7)
     pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
-    pdf.ln(8)
+    pdf.ln(7)
 
-    for line in str(content).splitlines():
-        stripped = line.strip()
+    lines = str(content or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    in_table = False
 
-        if stripped.startswith("#"):
-            pdf.ln(3)
-            pdf.set_font("Arial", "B", 14)
-            pdf.set_text_color(35, 55, 90)
+    for raw_line in lines:
+        line = raw_line.strip()
+
+        if not line:
+            pdf.ln(2.2)
+            continue
+
+        # Markdown horizontal rules
+        if re.fullmatch(r"[-*_]{3,}", line):
+            pdf.ln(2)
+            pdf.set_draw_color(220, 225, 232)
+            pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
+            pdf.ln(4)
+            continue
+
+        # Markdown headings
+        heading_match = re.match(r"^(#{1,6})\s*(.*)$", line)
+        if heading_match:
+            level = len(heading_match.group(1))
+            heading = heading_match.group(2).strip()
+            pdf.ln(3 if level <= 2 else 1.5)
+            size = 14 if level == 1 else 12 if level == 2 else 10.5
             pdf_write_wrapped(
-                pdf,
-                stripped.lstrip("# ").strip(),
-                line_height=8,
-                wrap_width=68
+                pdf, heading, line_height=size * 0.52,
+                font_style="B", font_size=size,
+                color=(31, 58, 94)
             )
-            pdf.set_font("Arial", "", 11)
-            pdf.set_text_color(35, 35, 35)
+            pdf.ln(1.5)
+            continue
 
-        elif stripped:
-            pdf.set_font("Arial", "", 11)
-            pdf.set_text_color(35, 35, 35)
-            pdf_write_wrapped(pdf, line, line_height=7, wrap_width=88)
+        # Markdown table rows: render as readable labelled lines rather than
+        # allowing pipe-delimited source text to run beyond the page width.
+        if line.startswith("|") and line.endswith("|"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", cell or "-") for cell in cells):
+                continue
+            table_text = "   |   ".join(cell for cell in cells if cell)
+            pdf_write_wrapped(
+                pdf, table_text, line_height=6,
+                font_style="", font_size=9.5,
+                color=(45, 55, 70), indent=2
+            )
+            continue
 
+        # Blockquotes
+        if line.startswith(">"):
+            quote = line.lstrip("> ").strip()
+            pdf_write_wrapped(
+                pdf, quote, line_height=6.2,
+                font_style="I", font_size=9.5,
+                color=(75, 85, 100), indent=5
+            )
+            continue
+
+        # Lists
+        bullet_match = re.match(r"^(?:[-*+]\s+)(.*)$", line)
+        number_match = re.match(r"^(\d+)[.)]\s+(.*)$", line)
+        if bullet_match:
+            body = bullet_match.group(1)
+            prefix = "- "
+            indent = 4
+        elif number_match:
+            prefix = number_match.group(1) + ". "
+            body = number_match.group(2)
+            indent = 4
         else:
-            pdf.ln(3)
+            prefix = ""
+            body = line
+            indent = 0
+
+        # Remove Markdown emphasis/code delimiters while preserving the words.
+        body = re.sub(r"\*\*(.*?)\*\*", r"\1", body)
+        body = re.sub(r"__(.*?)__", r"\1", body)
+        body = re.sub(r"(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)", r"\1", body)
+        body = re.sub(r"`([^`]*)`", r"\1", body)
+        body = re.sub(r"~~(.*?)~~", r"\1", body)
+
+        pdf_write_wrapped(
+            pdf, prefix + body, line_height=6.2,
+            font_style="", font_size=10,
+            color=(38, 42, 48), indent=indent
+        )
 
     return bytes(pdf.output())
 

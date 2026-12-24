@@ -349,9 +349,81 @@ def logout():
 # --------------------------------------------------
 
 def clean_pdf_text(value):
-    """Convert text to characters supported by FPDF's built-in Arial font."""
+    """Convert Markdown/LaTeX math into simple, readable textbook text."""
+    import re
+
     text = str(value).replace("\t", "    ")
-    return text.encode("latin-1", errors="replace").decode("latin-1")
+
+    # Remove display/inline math wrappers first.
+    text = text.replace("$$", "").replace("$", "")
+    text = text.replace(r"\(", "").replace(r"\)", "")
+    text = text.replace(r"\[", "").replace(r"\]", "")
+
+    # Common LaTeX commands -> student-friendly plain text.
+    replacements = {
+        r"\mathbb{R}": "real numbers",
+        r"\neq": " is not equal to ",
+        r"\ne": " is not equal to ",
+        r"\geq": " is greater than or equal to ",
+        r"\leq": " is less than or equal to ",
+        r"\times": "x",
+        r"\cdot": " x ",
+        r"\div": "divided by",
+        r"\pm": "plus or minus",
+        r"\infty": "infinity",
+        r"\in": " belongs to ",
+        r"\implies": " therefore ",
+        r"\Rightarrow": " therefore ",
+        r"\rightarrow": "to",
+        r"\pi": "pi",
+        r"\sqrt": "square root of",
+        r"\text{LHS}": "Left-Hand Side",
+        r"\text{RHS}": "Right-Hand Side",
+        r"\text{": "",
+    }
+    for old, replacement in replacements.items():
+        text = text.replace(old, replacement)
+
+    # Convert fractions such as \frac{5}{3} into 5/3.
+    frac_pattern = re.compile(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
+    while frac_pattern.search(text):
+        text = frac_pattern.sub(r"\1/\2", text)
+
+    # Convert common powers into readable Unicode superscripts.
+    superscript_map = str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")
+    text = re.sub(
+        r"\^\{([^{}]+)\}",
+        lambda m: m.group(1).translate(superscript_map),
+        text
+    )
+    text = re.sub(
+        r"\^([0-9+\-])",
+        lambda m: m.group(1).translate(superscript_map),
+        text
+    )
+    text = text.replace(r"\_", "_")
+
+    # Remove remaining LaTeX command names but keep their readable contents.
+    text = re.sub(r"\\([A-Za-z]+)", r"\1", text)
+    text = text.replace("{", "").replace("}", "")
+    text = text.replace(r"\,", " ").replace(r"\;", " ")
+    text = text.replace(r"\!", "")
+    text = text.replace(r"\%", "%")
+
+    # Remove Markdown formatting markers (not the actual words).
+    text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text)
+    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
+    text = re.sub(r"__(.*?)__", r"\1", text)
+    text = re.sub(r"(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)", r"\1", text)
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    text = re.sub(r"~~(.*?)~~", r"\1", text)
+
+    # Tidy leftover symbols and spacing.
+    text = text.replace("∈", "belongs to")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    text = text.encode("latin-1", errors="replace").decode("latin-1")
+    return text
 
 
 def pdf_write_wrapped(pdf, value, line_height=6.5, font_style="", font_size=10.5,
@@ -1463,6 +1535,14 @@ IMPORTANT INSTRUCTIONS:
 12. Do not skip important topics.
 13. Do not invent textbook content.
 14. Clearly mention if syllabus information cannot be verified.
+15. Write for a Class {student_class} student using very simple, natural English.
+16. Explain difficult words immediately in easy words.
+17. Keep sentences short. Teach step by step as a friendly school teacher.
+18. Do NOT use LaTeX, Markdown math, dollar signs, or code-style formulas.
+19. Write equations in plain text, for example: 2x + 3y = 7.
+20. Write fractions as 5/3 and powers as x squared or x cubed.
+21. Never leave symbols such as $, \\, \\frac, \\implies, or \\mathbb in the notes.
+22. Explain what every letter in a formula means in simple words.
 
 Generate comprehensive notes for the WHOLE chapter.
 Do not ask the student what they want to learn.
